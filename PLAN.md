@@ -34,6 +34,21 @@ Po każdym etapie zaktualizuj ten plik (krótko). Zasady pracy są w `CLAUDE.md`
 - [ ] Opcjonalnie dorzuci zdjęcia do `Textures/zdjecia/zwykli/m|k` (bez zdjęć w `k` nie ma zwykłych klientek).
 - Na później (tylko na prośbę): tryby gry – patrz punkt 8.
 
+## 3a. Wersja 3 – lista życzeń użytkownika (od 2026-11-27)
+Kolejność i szczegóły to propozycja agenta; jeden etap naraz, po każdym test.
+- [ ] **W1 Nowe menu** (zrobione, czeka na test): bez ramek, stonowane kolory, rozmycie za napisami
+  (`Materials/menu_blur.gdshader`), pod pomocą i ustawieniami cały ekran; okno ustawień bez ramki
+  (także w pauzie).
+- [ ] **W2 List na start:** cutscenka z listem od kogoś wyżej („Przez następne dni będziesz tu
+  pracować… nie stać nas na mięso, ale franczyza znalazła lepsze i smaczniejsze sposoby…” – szczury).
+  Zastępuje obecny wstęp przed 1. nocą.
+- [ ] **W3 Nowe kanały:** mały labirynt, ciemniej, więcej losowości i szczegółów.
+- [ ] **W4 Sklep i dostawy:** po nocy zakupy na następną; w trakcie nocy ktoś je przynosi (losowe
+  zdjęcie, własne dialogi); bandaże (1 na start, więcej na zamówienie) w miejsce obecnego leczenia;
+  ulepszenia.
+- [ ] **W5 Legendarne składniki:** na zamówienie w sklepie, m.in. prawdziwe mięso (bardzo drogie).
+- Zasada „bez rozbudowanej ekonomii” (punkt 7): sklep ma być prosty, ze wspólną kasą.
+
 ## 4. Wersja 2 – co zrobiono (sesja 2026-11-27)
 Źródło: lista życzeń użytkownika; drobne poprawki najpierw, potem coraz większe etapy.
 

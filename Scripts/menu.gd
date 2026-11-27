@@ -16,16 +16,18 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	%Play.pressed.connect(_new_game)
 	%Continue.pressed.connect(get_tree().change_scene_to_file.bind(GAME_SCENE))
-	%Controls.pressed.connect(func(): %Help.visible = not %Help.visible)
+	%Controls.pressed.connect(func(): _show_help(not %Help.visible))
 	%Quit.pressed.connect(get_tree().quit)
 	Settings.apply_saved()
 	add_child(_settings)
 	%Settings.pressed.connect(func():
 		$Box.hide()
-		%Help.hide()
+		_show_help(false)
+		_blur_all(true)
 		_settings.open())
 	_settings.closed.connect(func():
 		$Box.show()
+		_blur_all(false)
 		%Settings.grab_focus())
 	# Postęp pamiętany tylko do wyłączenia gry.
 	%Continue.visible = not Game.save.is_empty()
@@ -77,6 +79,14 @@ func _add_rat(variant: String, x: float, speed: float) -> void:
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	%Rats.add_child(node)
 	_rats.append({"node": node, "speed": speed, "frames": frames})
+
+func _show_help(on: bool) -> void:
+	%Help.visible = on
+	_blur_all(on)
+
+# Pod pomocą i ustawieniami rozmywa się cały ekran, inaczej tylko pas za napisami.
+func _blur_all(on: bool) -> void:
+	%Blur.material.set_shader_parameter("full", 1.0 if on else 0.0)
 
 func _new_game() -> void:
 	Game.new_game()
