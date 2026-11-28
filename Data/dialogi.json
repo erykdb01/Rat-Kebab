@@ -1,6 +1,4 @@
 {
-	"_pomoc": "Opis pliku: Data/JAK_EDYTOWAC.md",
-
 	"imiona": {
 		"m": ["Marek", "Janusz", "Krzysiek", "Seba", "Mirek", "Zbyszek", "Bartek", "Kuba", "Staszek", "Rysiek",
 			"Grzegorz", "Waldek", "Dominik", "Kacper", "Heniek", "Tomek", "Olek", "Czarek", "Darek", "Leszek",
@@ -29,7 +27,9 @@
 			"Pora wracać do domu.", "Tu się dzisiaj nie dogadamy. Do widzenia.", "Proszę zabrać swoje rzeczy i wyjść."],
 		"nie_widzialem": ["Przykro mi, Pimpka tu nie widziałem.", "Niestety, żadnego śladu po Pimpku."],
 		"koniec_przed": ["Chwileczkę.", "Zaraz wracam do rozmowy."],
-		"koniec_po": ["Robi się.", "Już się za to biorę.", "Kilka minut i gotowe."]
+		"koniec_po": ["Robi się.", "Już się za to biorę.", "Kilka minut i gotowe."],
+		"kontrola": ["A ten notesik to po co?", "Co się tam notuje?"],
+		"odbierz": ["Dawaj tę paczkę.", "Odbieram zamówienie.", "To dla mnie, poproszę."]
 	},
 
 	"domyslne": {
@@ -112,6 +112,7 @@
 		"pomylka": ["Coś się tu pomieszało.", "Zjem, ale nie to miało być.", "To chyba czyjś inny kebab.",
 			"Nie do końca tak miało być."],
 		"zla_kolejnosc": ["Kolejność miała być inna.", "Niby wszystko jest, tylko na opak.", "Od dołu miało iść inaczej."],
+		"zlamana_zasada": ["Tak się tego dziś nie robi.", "Kierownik chyba kazał inaczej.", "Wczoraj to jeszcze by przeszło."],
 		"bez_miesa": ["Kebab bez mięsa? To naleśnik.", "A gdzie mięso? Płacić nie będę.", "Sama zielenina? Dziękuję, nie."],
 		"szczur_w_kebabie": ["Fuj! To ma ogon!", "TU JEST SZCZUR! Wychodzę!", "Coś się rusza w moim kebabie!"],
 		"szczur_do_reki": ["Zabierz to ode mnie!", "Szczur do ręki?! Nigdy więcej.", "Co to ma być?! Wychodzę!"],
@@ -123,6 +124,11 @@
 		"wyproszony": ["Dobra, już wychodzę.", "Bez łaski. Idę.", "Więcej tu nie zajrzę."],
 		"mandat": ["Kontrola sanitarna. Szczur w lokalu oznacza mandat.",
 			"Sanepid. To, co tu widzę, będzie kosztować."],
+		"mandat_mieso": ["Sanepid. Znam ten smak i to nie jest wołowina. Mandat.",
+			"Kontrola sanitarna. To mięso miało ogon. Płacimy."],
+		"sanepid_wpadka": ["Notesik? Prywatny. A to mięso to z jakiego źródła, tak z ciekawości?",
+			"Nic, nic. Lista zakupów. Faktury za mięso gdzieś tu leżą?",
+			"Nawyk zawodowy... znaczy, hobby. Mięso świeże, mam nadzieję?"],
 
 		"opinie_super": ["Szybko i dokładnie. Wrócę.", "Najlepszy kebab po północy.", "Wszystko się zgadzało. Brawo.",
 			"Mały lokal, wielki smak."],
@@ -281,6 +287,45 @@
 	},
 
 	"postacie": {
+		"kurier_mietek": {
+			"typ": "kurier", "plec": "m", "tytul": "Kurier",
+			"powitania": ["Paczka z hurtowni. Nie pytam, co w środku.", "Dostawa. Podpisu nie trzeba, im mniej śladów, tym lepiej."],
+			"po_odbiorze": ["Trzymaj się. I nie mów, że to ode mnie.", "Lecę, mam jeszcze trzy budki."],
+			"rozmowy": [
+				{"klient": "Wiesz, że w tej paczce coś chlupotało?", "odpowiedzi": [
+					{"gracz": "Oby sos.", "klient": "Oby."},
+					{"gracz": "Nie chcę wiedzieć.", "klient": "Mądre podejście."}]},
+				{"klient": "Kierownik pytał, czy jeszcze żyjesz.", "odpowiedzi": [
+					{"gracz": "Ledwo.", "klient": "Przekażę, że świetnie."},
+					{"gracz": "Powiedz, że chcę podwyżkę.", "klient": "Tego nie przekażę. Lubię tę robotę."}]}
+			]
+		},
+		"kurier_sebix": {
+			"typ": "kurier", "plec": "m", "tytul": "Dostawca",
+			"powitania": ["Siema, towar przyjechał. Rowerem, ale przyjechał.", "Masz paczkę, szefie. Trochę ją upuściłem."],
+			"po_odbiorze": ["Pięć gwiazdek daj, co?", "Narka, rower mi kradną."],
+			"rozmowy": [
+				{"klient": "Napiwek dla dostawcy przewidziany?", "odpowiedzi": [
+					{"gracz": "Dobre słowo.", "klient": "Dobrym słowem opony nie napompuję."},
+					{"gracz": "Franczyza płaci.", "klient": "Franczyza płaci w kuponach na kebaba."}]},
+				{"klient": "Po drodze gonił mnie szczur. Taki duży.", "odpowiedzi": [
+					{"gracz": "Złapałeś go?", "klient": "Czy ja wyglądam na zaopatrzenie?"},
+					{"gracz": "Którędy pobiegł?", "klient": "W stronę twojej altany. Powodzenia."}]}
+			]
+		},
+		"kurier_wiesia": {
+			"typ": "kurier", "plec": "k", "tytul": "Pani z hurtowni",
+			"powitania": ["Zamówienie przyniosłam. Policzone, nie przeliczaj.", "Dobry. Paczka z hurtowni, ciężka jak noc."],
+			"po_odbiorze": ["Zjedz coś porządnego, tylko nie tutaj.", "Do następnego. Jak dożyjesz."],
+			"rozmowy": [
+				{"klient": "Blado wyglądasz. Gryzą cię tam na dole?", "odpowiedzi": [
+					{"gracz": "Czasem ja je.", "klient": "I tak trzymaj."},
+					{"gracz": "Tylko trochę.", "klient": "Bandaży zamawiaj z zapasem."}]},
+				{"klient": "Poprzedni też zamawiał same bandaże.", "odpowiedzi": [
+					{"gracz": "I co z nim?", "klient": "Przestał zamawiać."},
+					{"gracz": "Widać oszczędny.", "klient": "Widać."}]}
+			]
+		},
 		"kaseko": {
 			"typ": "kaseko", "plec": "m", "tytul": "Tancerz", "stale_imie": "Kaseko", "nerwy": 4,
 			"powitania": ["Siema! Kaseko wpada na parkiet.", "Dobry wieczór! Słyszysz ten bit?",

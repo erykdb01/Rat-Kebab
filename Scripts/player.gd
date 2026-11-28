@@ -3,6 +3,7 @@ extends CharacterBody3D
 signal prompt_changed(text: String)
 signal sack_used # [R]: wyjęcie szczura z worka albo schowanie
 signal eat_pressed # [G]: zjedzenie trzymanego kebaba
+signal bandage_pressed # [H]: opatrzenie ran
 
 const Sfx = preload("res://Scripts/sfx.gd")
 
@@ -21,6 +22,7 @@ var work_title := "" # nazwa trwającej pracy; niepusta = nie można nawet się 
 var _work_left := 0.0
 var _work_total := 1.0
 var _work_done := Callable()
+var bandages := 0
 var carcasses := 0 # truchła szczurów w torbie (z kanałów)
 var big_carcasses := 0 # truchła wielkich szczurów (więcej mięsa)
 var sack := &"" # żywy szczur w worku ("szczur" albo "pimpek"); pusty = wolny worek
@@ -94,6 +96,8 @@ func _unhandled_input(e):
 		sack_used.emit()
 	elif e.is_action_pressed("eat"):
 		eat_pressed.emit()
+	elif e.is_action_pressed("bandage"):
+		bandage_pressed.emit()
 	elif e.is_action_pressed("flashlight"):
 		torch.visible = not torch.visible
 		Sfx.play(self, "switch", -8.0)

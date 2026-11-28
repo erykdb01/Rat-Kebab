@@ -3,8 +3,9 @@ extends "res://Scripts/item.gd"
 
 const NAMES := {
 	&"meat": "mięso", &"salad": "surówka", &"sauce": "sos",
-	&"tortilla": "tortilla", &"rat": "SZCZUR",
+	&"tortilla": "tortilla", &"rat": "SZCZUR", &"real_meat": "PRAWDZIWE mięso",
 }
+const REAL_MEAT = preload("res://Materials/real_meat.tres")
 const FILLING_Y := 0.19
 const LAYER_STEP := 0.018
 
@@ -15,6 +16,14 @@ static func describe(ingredients: Array[StringName], separator := ", ") -> Strin
 	for id in ingredients:
 		listed.append(NAMES[id])
 	return separator.join(listed)
+
+# Prawdziwe mięso ma ten sam kształt co zwykłe, tylko inny kolor.
+static func paint_real(node: Node) -> void:
+	var meshes := node.find_children("*", "MeshInstance3D", true, false)
+	if node is MeshInstance3D:
+		meshes.append(node)
+	for mesh in meshes:
+		mesh.material_override = REAL_MEAT
 
 # Wywołać raz, po dodaniu do sceny.
 func setup(ingredients: Array[StringName]) -> void:
@@ -33,7 +42,10 @@ func setup(ingredients: Array[StringName]) -> void:
 		var id := contents[i]
 		if id == &"sauce" or id == &"tortilla":
 			continue
-		var layer: Node3D = get_node(NodePath(id)).duplicate()
+		var real := id == &"real_meat"
+		var layer: Node3D = get_node(NodePath(&"meat" if real else id)).duplicate()
+		if real:
+			paint_real(layer)
 		layer.visible = true
 		layer.position.y = height + (0.04 if id == &"rat" else 0.0)
 		layer.rotate_y(i * 1.3)

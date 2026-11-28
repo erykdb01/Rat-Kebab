@@ -31,6 +31,9 @@ Godot. Check actual engine version in project.godot.
 - Do not add dependencies without approval.
 - Test only relevant functionality.
 - Keep explanations concise.
+- Always raise your own concerns: why, and what to do instead.
+- Do not run the game; the user reports errors (pasted from the Godot debugger).
+- Checking scripts with `godot --headless` needs the user's consent first.
 
 ## Token efficiency
 - Never scan .godot/, .git/ or imported assets recursively.

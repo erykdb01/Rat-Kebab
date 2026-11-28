@@ -1,5 +1,5 @@
 extends RefCounted
-# Teksty i imiona z pliku Data/dialogi.json (opis: Data/JAK_EDYTOWAC.md).
+# Teksty i imiona z pliku Data/dialogi.json. "domyslne" to wspólna pula, "postacie" ją nadpisują.
 
 const PATH := "res://Data/dialogi.json"
 

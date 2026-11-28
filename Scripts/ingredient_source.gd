@@ -1,13 +1,19 @@
 extends Area3D
 # Pojemnik lub butelka: dodaje jeden składnik na deskę.
 
+const Kebab = preload("res://Scripts/kebab.gd")
+
 @export var ingredient: StringName
 @export var board_path: NodePath
 @export var stock := -1 # liczba porcji; -1 = bez limitu
 
 @onready var board = get_node(board_path)
+@onready var _layer := collision_layer
 
 func _ready() -> void:
+	if ingredient == &"real_meat":
+		Kebab.paint_real($heap)
+		Kebab.paint_real($fill)
 	_refresh()
 
 func get_prompt(player) -> String:
@@ -35,3 +41,7 @@ func _refresh() -> void:
 	if stock >= 0:
 		$heap.visible = stock > 0
 		$fill.visible = stock > 0
+	# Pojemnik na prawdziwe mięso stoi na ladzie tylko wtedy, gdy coś w nim jest.
+	if ingredient == &"real_meat":
+		visible = stock > 0
+		collision_layer = _layer if stock > 0 else 0

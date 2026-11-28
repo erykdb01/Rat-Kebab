@@ -8,17 +8,20 @@ const KebabScript = preload("res://Scripts/kebab.gd")
 const Sfx = preload("res://Scripts/sfx.gd")
 const MAX_LAYERS := 10
 # Ile sekund trwa dołożenie składnika.
-const WAIT := {&"tortilla": 1.0, &"meat": 1.6, &"salad": 1.2, &"sauce": 1.0, &"rat": 1.6}
+const WAIT := {&"tortilla": 1.0, &"meat": 1.6, &"salad": 1.2, &"sauce": 1.0, &"rat": 1.6,
+	&"real_meat": 1.6}
 const WRAP_TIME := 3.0
 const FIRST_LAYER_Y := 0.038
 const LAYER_HEIGHTS := {
 	&"tortilla": 0.014, &"meat": 0.036, &"salad": 0.034, &"sauce": 0.012, &"rat": 0.1,
+	&"real_meat": 0.036,
 }
 const ADD_PROMPTS := {
 	&"tortilla": "Dołóż tortillę",
 	&"meat": "Dodaj mięso",
 	&"salad": "Dodaj surówkę",
 	&"sauce": "Dodaj sos",
+	&"real_meat": "Dodaj PRAWDZIWE mięso",
 }
 
 var has_tortilla := false
@@ -97,7 +100,10 @@ func _refresh() -> void:
 	var height := FIRST_LAYER_Y
 	for i in contents.size():
 		var id := contents[i]
-		var layer: Node3D = get_node(NodePath(id)).duplicate()
+		var real := id == &"real_meat"
+		var layer: Node3D = get_node(NodePath(&"meat" if real else id)).duplicate()
+		if real:
+			KebabScript.paint_real(layer)
 		layer.visible = true
 		layer.position = Vector3(0, height + (0.07 if id == &"rat" else 0.0), 0)
 		layer.rotate_y(i * 0.7)

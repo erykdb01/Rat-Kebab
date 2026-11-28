@@ -1,167 +1,139 @@
-# Rat Kebab – plan, historia i stan
+# Rat Kebab – plan projektu
 
-Po każdym etapie zaktualizuj ten plik (krótko). Zasady pracy są w `CLAUDE.md` – obowiązują zawsze.
+Mała, humorystyczna gra z widokiem z pierwszej osoby (Godot 4.7): prowadzisz nocną budkę z kebabem,
+a mięso zdobywasz w kanałach. Świat jest low-poly, postacie to pikselowe zdjęcia.
 
-## 1. Start nowej sesji – przeczytaj najpierw
-- **Gdzie jesteśmy:** wersja 2 skończona i otagowana `v2.0` (E1–E8, balans i wygląd zaakceptowane).
-  Ostatnia zmiana (zdrowie na noc, leczenie kebabem, pasek postępu) weszła do tagu **przed testem
-  użytkownika**. Kolejne prace tylko na nową prośbę.
-- **Jak pracujemy:** po polsku i krótko; jeden etap naraz, potem stop i test użytkownika; mówić, co
-  zrobione i jak to sprawdzić. Własne uwagi zgłaszać zawsze: dlaczego i co zamiast tego.
-- **Nie robić bez prośby:** commit/push (użytkownik często commituje sam), uruchamianie gry i testów,
-  zrzuty ekranu. Edytować pliki po jednym (bez skryptów nadpisujących).
-- **Nigdy nie ruszać** `diagramy/`.
-- Żaden agent nie uruchamiał gry w wersji 2 – błędy zgłasza użytkownik (wkleja je z debuggera Godota).
-  Sprawdzenie skryptów przez `godot --headless` wymaga jego zgody (zaproponowane, jeszcze bez odpowiedzi).
+Ten plik mówi, **co jest zrobione, co zostało i jak jest zbudowany projekt**. Czyta go Claude na
+początku każdej sesji i każdy, kto chce zajrzeć za kulisy.
+Jak grać i sterowanie: `README.md`.
 
-## 2. Repozytorium
-- Gałąź `dev/eryk` (`main` jest stary). Tag `v1.0` (commit `5e4f4c7`, 2026-11-27) = wersja 1 projektu,
-  stan sprzed zmian wersji 2. Agent niczego nie wypychał na GitHub.
-- `v1.0` zawiera błąd: przypadkowo przesunięty węzeł `rest` w `Scenes/game.tscn` (naprawione w E1).
-- Commity po tagu: `e9af65d` (E1, agent), dalsze robił użytkownik (m.in. `kanaly, walka, szczury`);
-  tag `v2.0` = wersja 2 (commit agenta, 2026-11-27). Tagów agent nie wypychał.
+## 1. Instrukcja dla Claude
 
-## 3. Do zrobienia
-- [ ] **Test ruchomych zdjęć:** `zwykli/m/mammon_anim.png` (losowe, z GIF-a). Obsługa w
-  `customer.gd` (`ANIM_*`, `MUSIC_*`). Oryginalne GIF i MP4 usunięte na prośbę użytkownika.
-- [ ] **Test Kaseko:** postać `kaseko` (`Textures/zdjecia/kaseko_anim.png` + `.ogg`), co noc,
-  50% szans na drugą wizytę (`game.gd`), gigant 10 składników, 35 zł + 5 za mięso ponad 1,
-  cierpliwość 150 s, napiwek 15 zł. Radio cichnie przy jego muzyce (`radio.gd`, `DUCK_*`).
-- [ ] **Test dźwięku:** suwaki w ustawieniach (ogólna, muzyka); szyny w `default_bus_layout.tres`.
-- [ ] **Test:** zdrowie przez całą noc, leczenie kebabem [G], pasek postępu; najlepiej pełne 3 noce.
-- [x] Usunięte za zgodą stare pliki robocze z `.godot/claude_test/` (zostały tylko generatory).
-- [ ] Użytkownik ma zgłosić poprawki **kwestii w dialogach** (po grze z nowymi dialogami).
-- [ ] Opcjonalnie dorzuci zdjęcia do `Textures/zdjecia/zwykli/m|k` (bez zdjęć w `k` nie ma zwykłych klientek).
-- Na później (tylko na prośbę): tryby gry – patrz punkt 8.
+- Przed pracą przeczytaj ten plik. Zasady pracy są w `CLAUDE.md` i obowiązują zawsze.
+- Po etapie powiedz, co zrobione i jak to sprawdzić, a potem krótko zaktualizuj ten plik.
 
-## 3a. Wersja 3 – lista życzeń użytkownika (od 2026-11-27)
-Kolejność i szczegóły to propozycja agenta; jeden etap naraz, po każdym test.
-- [ ] **W1 Nowe menu** (zrobione, czeka na test): bez ramek, stonowane kolory, rozmycie za napisami
-  (`Materials/menu_blur.gdshader`), pod pomocą i ustawieniami cały ekran; okno ustawień bez ramki
-  (także w pauzie).
-- [ ] **W2 List na start:** cutscenka z listem od kogoś wyżej („Przez następne dni będziesz tu
-  pracować… nie stać nas na mięso, ale franczyza znalazła lepsze i smaczniejsze sposoby…” – szczury).
-  Zastępuje obecny wstęp przed 1. nocą.
-- [ ] **W3 Nowe kanały:** mały labirynt, ciemniej, więcej losowości i szczegółów.
-- [ ] **W4 Sklep i dostawy:** po nocy zakupy na następną; w trakcie nocy ktoś je przynosi (losowe
-  zdjęcie, własne dialogi); bandaże (1 na start, więcej na zamówienie) w miejsce obecnego leczenia;
-  ulepszenia.
-- [ ] **W5 Legendarne składniki:** na zamówienie w sklepie, m.in. prawdziwe mięso (bardzo drogie).
-- Zasada „bez rozbudowanej ekonomii” (punkt 7): sklep ma być prosty, ze wspólną kasą.
+## 2. Gra w skrócie
 
-## 4. Wersja 2 – co zrobiono (sesja 2026-11-27)
-Źródło: lista życzeń użytkownika; drobne poprawki najpierw, potem coraz większe etapy.
+1. **Przygotowania** (4 min): kanały pod altaną, walka ze szczurami, maszynka, otwarcie lokalu.
+2. **Noc:** rozmowa, zamówienie i imię do notatnika, kebab, wydanie przy ladzie lub po zawołaniu.
+3. **Między nocami:** podsumowanie z opiniami, hurtownia (dostawa kurierem następnej nocy), zapis.
+4. **Koniec:** w fabule po 3 nocach czynsz i jedno z 6 zakończeń; w Endless gra trwa do pierwszego
+   niezapłaconego czynszu.
 
-- [x] **E1 Drobne poprawki:** dłuższe noce (zegar 480 s); usunięta „wkładka” (dialogi, ekran nad ladą,
-  radio); usunięta awaria prądu i bezpieczniki; radio bez wpływu na klientów; szare okna; **tylko deska**
-  na niższej części blatu (pojemniki zostają na ladzie – tak chciał); klienci siedzą wyżej; rzadsze
-  wejścia szczurów; usunięte wygenerowane rysunki postaci; naprawiony węzeł `rest`.
-- [x] **E2 Ulica i radio:** ciemniej na zewnątrz; 2 wolne auta ze światłami; 4 stacje radia i pokrętło;
-  na prośbę: ciepłe światło z wnętrza przed wejściem.
-- [x] **E3 Dymki i dialogi od zera:** dymki bez tła (tekst z obrysem); nowy `dialogi.json`; bez „Co?”;
-  wyproszenie dopasowane do kwestii lub losowe; odpowiedzi gracza przyczepione obok klienta
-  (styl dymków, szary gradient) – zaakceptowane.
-- [x] **E4 Klienci od zera:** zwykli (losowe imię i zdjęcie, wspólna pula tekstów) i charakterystyczni;
-  kwadratowe pikselowe zdjęcia; kolejka wydłuża cierpliwość i wywołuje narzekanie; nerwy → wyjście;
-  ukryty sanepid; pytanie o imię dopiero po zamówieniu; zamówienie wymienia tylko to, co ma być.
-- [x] **E5 Przygotowania:** start bez mięsa, 4 min do otwarcia, potem tłum (+2 dodatkowych klientów).
-- [x] **E6 Kanały i walka:** właz w altanie, tunel, turowa walka, truchła, 1 szczur = 1 porcja.
-- [x] **Poprawki po E6:** walka trudniejsza; losowe krzesła; na górze mieszka tylko Pimpek; wstęp przed
-  1. nocą z pominięciem.
-- [x] **E7 Żywy szczur:** worek (minigra), klawisz [R], ciche zamówienia, zacinająca się maszynka.
-- [x] **Po testach E7:** naprawiony błąd startu (`battle.gd` układał ekran przed jego zbudowaniem);
-  nowy wygląd walki (poprzedni – narysowana ręka i gładkie GUI – nie pasował do klimatu gry).
-  Użytkownik zaakceptował wygląd i balans.
-- [x] **Dodatki po akceptacji:** wielki szczur w kanałach (`BIG_CHANCE`, więcej zdrowia, 3 porcje,
-  nie mieści się w worku); Pimpek przeniesiony do kanałów (można z nim walczyć albo złapać do worka);
-  naprawione znikające napisy plakatu (kolejność rysowania przezroczystości). Zaakceptowane.
-- [x] **Przerwy przy kebabie** (`WAIT`, `WRAP_TIME` w `prep_board.gd`): tortilla 1 s, mięso 1,6 s,
-  surówka 1,2 s, sos 1 s, szczur 1,6 s, zawijanie 3 s; pasek postępu w podpowiedzi. W tym czasie
-  gracz nie może się ruszyć, rozejrzeć ani nic zrobić (`player.work()`), działa tylko pauza.
-- [x] **Zdrowie na noc** (przed `v2.0`, nie sprawdzone w grze): `sewer.hp` trwa całą noc, bez leczenia
-  po walce; po przegranej `DEFEAT_HP` = 3; leczy tylko zjedzenie [G] kebaba z żywym szczurem
-  (`KEBAB_HEAL` = 25, `EAT_TIME` 3 s – wartości dobrane przez agenta). Praca (`player.start_work`)
-  ma pikselowy pasek postępu w HUD.
-- [x] **E8 Porządki i balans** (zaakceptowane): audyt – wszystkie zasoby, funkcje i teksty w użyciu;
-  tunel kanałów rysowany tylko, gdy gracz jest na dole; menu „Sterowanie”, nowy `README.md`,
-  `JAK_EDYTOWAC.md`. Balans zaakceptowany przez użytkownika – liczby bez zmian (także 1 szczur = 1 porcja).
+## 3. Co zrobiliśmy
 
-## 5. Decyzje użytkownika (trwałe)
-- Klimat: pikselowo, ciemno, low-poly – dotyczy też interfejsów minigier.
-- Zdjęcia klientów są losowane według płci **także dla postaci charakterystycznych** (gbur może
-  wyglądać jak poeta) – **nie zmieniać**.
-- Gra jest tylko dla niego – prawami do zdjęć się nie zajmujemy.
-- Przygotowania: 4 min realnego czasu. Walka: 1–3 szczury; niezużyte mięso przechodzi na kolejną noc.
-- Na górze (podwórko) nie mieszka żaden szczur; Pimpek siedzi w kanałach. Obce szczury pojawiają się
-  wyłącznie na czas wejścia na salę (propozycja agenta – bez sprzeciwu); da się je złapać ręką.
+**Wersja 1** (tag `v1.0`): gracz, kebab, klienci, szczury i maszynka, 3 noce i finał, rozmowy,
+notatnik, menu, ustawienia.
+
+**Wersja 2** (tag `v2.0`, 2026-11-27):
+- dłuższe noce, przygotowania przed otwarciem i tłum po samoczynnym otwarciu;
+- ciemniejsza ulica, auta ze światłami, radio z 4 stacjami;
+- dialogi i klienci od zera: dymki bez tła, kolejka, nerwy, ukryty sanepid;
+- kanały i turowa walka, wielki szczur, Pimpek w kanałach, żywy szczur w worku, zacinająca się maszynka;
+- czynności przy desce trwają i unieruchamiają gracza; zdrowie na całą noc;
+- usunięte: „wkładka”, awaria prądu, wygenerowane rysunki postaci.
+
+**Po `v2.0`:** klient Kaseko (gigant, własna muzyka), suwaki głośności, ruchome zdjęcia.
+
+**Wersja 3** (przetestowana):
+
+| | Zmiana | Gdzie |
+|---|---|---|
+| W1 | Nowe menu bez ramek, z rozmyciem; okno ustawień w tym samym stylu | `menu.tscn`, `menu_blur.gdshader`, `settings.gd` |
+| W2 | List od kierownika przy nowej grze (zastąpił wstęp) | `letter.gd` |
+| W3 | Kanały jako labirynt 5×5, co noc inny: znaleziska, oczy, krople, napisy | `sewer.gd` |
+| W4 | Hurtownia i kurier; bandaż [H] | `shop.gd`, `game.gd` |
+| W5 | Prawdziwe mięso dla sanepidu; zdradza go tylko dodatkowe pytanie | `customer.gd`, `dialog_box.gd` |
+
+**2026-11-28** (nowe, jeszcze nie uruchamiane):
+- porządki: usunięte dziennik, dwa martwe generatory, instrukcja edycji dialogów, nieużywany sygnał;
+- naprawione: porcje z mielącej lub zaciętej maszynki nie przepadają na koniec nocy;
+- zapis gry między nocami, osobno dla fabuły i Endless; „Nowa gra” przy zapisie wymaga drugiego kliknięcia;
+- tryb **Endless** (wersja wstępna) z rekordem opłaconych nocy;
+- zasada nocy od 2. nocy, w obu trybach.
+
+## 4. Do zrobienia
+
+- [ ] Endless: rozbudować kanały (czeka na wybór pomysłów).
+- [ ] Nowe składniki i sposoby ich zdobywania (czeka na wybór).
+- [ ] Tropy sanepidu i fałszywe tropy (czeka na akceptację).
+- [ ] Losowe zdarzenia nocne, przez które idzie fabuła (czeka na wybór).
+- [ ] Nazwa w `project.godot` to „DunerKebub”, a gra to „Rat Kebab” – ujednolicić przed eksportem
+  (zmiana przeniesie folder z zapisami i ustawieniami).
+- [ ] Po stronie właściciela: poprawki dialogów; opcjonalnie zdjęcia w `Textures/zdjecia/zwykli/k`
+  (bez nich nie ma zwykłych klientek).
+
+## 5. Decyzje właściciela (trwałe)
+
+- Klimat: pikselowo, ciemno, low-poly – także interfejsy minigier.
+- Zdjęcia klientów są losowane według płci, również postaciom charakterystycznym – **nie zmieniać**.
+- Gra jest prywatna: prawami do zdjęć się nie zajmujemy (wróci, jeśli gra trafi do innych).
+- Fabuła ma iść głównie przez **losowe** zdarzenia.
+- Nowe składniki mają być równie „obrzydliwe” jak mięso ze szczura, każdy z własnym sposobem zdobycia.
+- Przygotowania trwają 4 min; w gnieździe 1–3 szczury; niezużyte mięso przechodzi na kolejną noc.
+- Pimpek siedzi w kanałach. Obce szczury pojawiają się na górze tylko jako intruzi; da się je złapać.
 - Wielkiego szczura nie da się złapać do worka.
-- Zamiast awarii prądu – zacinająca się maszynka (na próbę).
-- Sanepid: losowy klient bez żadnych oznak; mandat, gdy szczur jest w lokalu choć przez chwilę lub
-  trafi żywy w kebabie. Szczur niesiony w kuchni się nie liczy (decyzja agenta, żeby dało się grać);
-  w worku jest niewidoczny.
+- Zamiast awarii prądu – zacinająca się maszynka.
+- Sanepid to klient bez oznak; mandat, gdy szczur jest w lokalu lub trafi żywy w kebabie.
+  Szczur niesiony w kuchni lub w worku się nie liczy.
+- Nie robić: rozbudowanej ekonomii, zapisu w środku nocy, ekwipunku poza licznikami i workiem.
 
-## 6. Stan kodu
-Bez autoloadów i managerów; sygnały w górę, wywołania w dół.
+## 6. Mapa projektu
 
-**Sceny i przebieg:** start `Scenes/menu.tscn`, gra `Scenes/game.tscn`. Reguły i stałe: góra
-`Scripts/game.gd`. Stan między nocami w `static var save` (noc, kasa, Pimpek, mandaty, mięso, truchła,
-worek); nowa noc = przeładowanie sceny. Wstęp: `overlay.show_intro` (tylko noc 1).
+Bez autoloadów i managerów: sygnały w górę, wywołania w dół. Start `Scenes/menu.tscn`,
+gra `Scenes/game.tscn`.
 
-**Układ świata:** kuchnia x -3.95..-2.3; lada x ≈ -1.35 (góra), niższa część blatu y 0.827, x ≈ -2.06
-(deska, maszynka); sala x > -0.9; podwórko x -7..-1.2, z 5..13; kanały osobno w x = 80.
+| Obszar | Pliki (`Scripts/`) |
+|---|---|
+| Przebieg nocy, finał, stan między nocami (`static var save`, `endless`) | `game.gd` |
+| Zapis i rekord (`user://`), liczby Endless, zasady nocy | `save_file.gd`, `endless.gd`, `rules.gd` |
+| Gracz i interakcje [E] (`get_prompt`, `interact`, warstwa 2) | `player.gd`, `hotspot.gd`, `item.gd` |
+| Klienci (`TYPES`, stany, ocena kebaba) | `customer.gd` |
+| Rozmowy, dymki, notatnik | `dialog_box.gd`, `dialogs.gd`, `speech.gd`, `notebook.gd` |
+| Kuchnia | `prep_board.gd`, `ingredient_source.gd`, `kebab.gd`, `grinder.gd`, `trash.gd` |
+| Kanały, walka, minigry | `sewer.gd`, `battle.gd`, `qte.gd`, `pixel_ui.gd` |
+| Żywe szczury na górze | `rat.gd` |
+| Ekrany | `menu.gd`, `hud.gd`, `overlay.gd`, `letter.gd`, `shop.gd`, `settings.gd` |
+| Świat budowany w kodzie | `build.gd`, `decor.gd`, `outdoors.gd`, `backyard.gd`, `dumpster.gd` |
+| Drobne | `radio.gd`, `radio_knob.gd`, `open_sign.gd`, `night.gd`, `sfx.gd` |
 
-**Gracz** (`player.gd`): `held`, `hold()`, `discard()`, `busy` (rozmowa, notatnik, walka, minigra),
-`carcasses`, `big_carcasses`, `sack` (`""`, `szczur`, `pimpek`), latarka [F], worek [R], notatnik [Tab], wołanie [Q].
-Interakcja [E]: warstwa kolizji 2, `get_prompt(player)` i `interact(player)`; miejsca tworzone w kodzie:
-`hotspot.gd`.
+- Teksty: `Data/dialogi.json` (edytuje go też właściciel – nie nadpisywać jego zmian).
+- Zdjęcia: `Textures/zdjecia/`; zwykli w `zwykli/m|k`; ruchome to pasek klatek `nazwa_anim.png`
+  z opcjonalnym `.ogg`.
+- Układ świata: kuchnia x -3.95..-2.3; lada x ≈ -1.35 (blat dolny y 0.827); sala x > -0.9;
+  podwórko x -7..-1.2, z 5..13; kanały osobno przy x = 80.
+- Generatory grafik i dźwięków: `.godot/claude_test/gen_assets.py`, `gen_world.py` – tylko lokalnie
+  (folder poza gitem; skasowanie `.godot/` usunie je na zawsze). Częściowo historyczne.
 
-**Noc** (`game.gd`): przygotowania `PREP_TIME` → tabliczka (`open_sign.gd`) lub samo otwarcie z tłumem
-(`RUSH_*`: 5 osób, po 15 s kolejne 3). `NIGHTS`: 11/13/15 klientów. Max 5 w środku; `counter_slots`
-5 miejsc (zwykle 3, dalsze tylko w tłoku), `pickup` = indeks 5; 4 krzesła, losowane.
+## 7. Zasady i liczby
 
-**Klienci** (`customer.gd`): `ENTERING → WAITING ⇄ WALKING → EATING → FAREWELL → LEAVING`; rodzaje w
-`TYPES` (regular, sanepid, gourmet, owner). `wants_rat()` = smakosz lub `secret` (`SECRET_CHANCE`).
-Kolejka: `queued` ustawia `game._update_queue`. Nerwy: `_annoy` (limit `nerwy`, domyślnie 3).
-Zdjęcia: `PHOTOS` + foldery `Textures/zdjecia/zwykli/m|k`, przycinane do kwadratu w locie.
+- Fabuła: 11 / 13 / 15 klientów plus Kaseko (1–2 razy). W lokalu najwyżej 5 osób.
+- Samoczynne otwarcie: tłum i 2 dodatkowych klientów.
+- Kebab 20 zł, +5 za dodatkową porcję mięsa, −8 za błąd, bez mięsa 0; napiwek za szybkie i bezbłędne.
+  Gigant 35 zł. Kebab ze szczurem na zamówienie płatny podwójnie.
+- Mandat 90 zł. Czynsz w fabule 500 zł po 3. nocy, z tej samej kasy co zakupy.
+- Hurtownia: bandaż 20, prawdziwe mięso 60 (porcja), ostrzejszy nóż 80 (obrażenia ×1,35),
+  szybsza maszynka 60 zł.
+- Zdrowie 50 na noc; po przegranej 3 i utrata połowy truchł z zejścia. Bandaż +30, kebab z mięsem +5.
+- Maszynka: zwykły szczur 2 porcje, wielki 6.
+- Zasady nocy (`rules.gd`): surówka wszędzie, dodatkowa tortilla, sos na wierzchu, mięso na spodzie,
+  napiwki ×2 przy mniejszej cierpliwości, drożyzna (+5 zł, błąd ×2). Kaseko ich nie dotyczy.
 
-**Teksty:** `Data/dialogi.json` (`dialogs.gd`, opis `Data/JAK_EDYTOWAC.md`). `domyslne` = pula zwykłych
-(i sanepidu); `postacie`: babcia, student, gbur, gadula, teoretyk, poeta, smakosz, wlascicielka.
-Użytkownik może edytować plik – nie nadpisywać jego zmian. `dialog_box.gd` (odpowiedzi obok klienta),
-`speech.gd` (dymki 2D), `notebook.gd`.
+**Endless** (`endless.gd`, noc n):
 
-**Kanały i walka:** `sewer.gd` (tunel, właz, drabina, 5 gniazd, ręka z nożem; zdrowie `hp` na całą
-noc, `DEFEAT_HP`), `battle.gd` (stałe na górze: zdrowie, zamiary `bite/leap/curl`, siły, kontra,
-worek; gracz staje przed gniazdem, tłem jest świat 3D), `pixel_ui.gd` (wygląd walki i minigier),
-`qte.gd` (sekwencja WASD/strzałki: worek, Pimpek, maszynka). Przegrana: strata połowy truchł z zejścia.
-Złoty szczur tylko w kanałach od 2. nocy (+`GOLD_BONUS`).
+| | Wartość | Granica |
+|---|---|---|
+| Czynsz po nocy | 150 + 40·(n−1) zł | brak |
+| Klienci | 8 + 2·(n−1) | 20 (od 7. nocy) |
+| Przerwy między klientami | −5% na noc | 60% |
+| Cierpliwość | −3% na noc | 70% |
+| Zdrowie / ugryzienia szczurów | +6% / +5% na noc | ×2 / ×1,8 |
+| Cena bandaża po nocy | 20 + 5·(n−1) zł | brak |
+| Leczenie na noc | 3 bandaże, 4 kebaby | |
 
-**Mięso i szczury:** `grinder.gd` (truchła z liczników lub żywy z ręki; 1 porcja, wielki
-`BIG_PORTIONS`; `JAM_CHANCE`); `rat.gd` + `Objects/rat.tscn` (żywe szczury na górze: wejścia
-`game._invade` co 140–240 s i wyjęte z worka; wypuszczonego Pimpka łapie się minigrą). Wolny Pimpek
-trafia na początku nocy do losowego gniazda (`sewer.pimpek_free`); ubity = martwy.
-Deska `prep_board.gd` (`contents` od dołu, max 10; żywy szczur = `rat`).
+Sanepid od 2. nocy, dwóch od 8. Liczby są policzone na papierze, nie sprawdzone w grze.
 
-**Wygląd i dźwięk:** otoczenie w kodzie (`build.gd`, `decor.gd`, `outdoors.gd` – auta `ROUTES`,
-`backyard.gd`, `dumpster.gd`); `night.gd` (barwa sprite'ów); filtr `Scenes/pixel_filter.tscn` /
-`Materials/pixel.gdshader`; `Materials/night_env.tres`; radio `radio.gd` (`STATIONS`) + `radio_knob.gd`.
-Generatory grafik i dźwięków tylko lokalnie: `.godot/claude_test/` (`gen_assets.py` generuje dziś tylko
-brakujące piosenki radia; istniejących plików nie nadpisuje).
+## 8. Repozytorium
 
-## 7. Zasady rozgrywki
-Ocena: 20 zł (+5 za podwójne mięso), −8 zł za błąd, bez mięsa 0; napiwek za bezbłędne i szybkie;
-kebab ze szczurem na zamówienie płatny podwójnie. Mandat 40 zł. 3 noce, czynsz 500 zł na koniec.
-Ekwipunek tylko jako licznik truchł i worek. Nie robić: rozbudowana ekonomia, zapis w środku nocy.
-
-**Niespodzianki (spoilery):** radio ze stacjami i wiadomościami; złoty szczur; finał „Złoty Kebab”
-(czynsz, oddany Pimpek, zero mandatów i niezamówionych szczurów).
-
-## 8. Tryby gry (na później – nie zaczynać bez prośby)
-Obecne 3 noce to zalążek trybu **Fabuła**. Obok niego powstanie **Endless**; w menu wybór trybu.
-- Endless: noce bez końca, każda trudniejsza (więcej klientów, mniej cierpliwości, wyższy czynsz co noc,
-  częstsze szczury i sanepid); koniec, gdy nie uzbierasz czynszu; rekord na dysku.
-- Fabuła (5 nocy), pomysł **„Poprzedni sprzedawca”** (do akceptacji): zaczynasz po Mietku, który zniknął;
-  co noc znajdujesz jego kartkę (np. „Oni liczą szczury”). Pani od Pimpka, sanepid, klub smakosza
-  i wybór: szybki czynsz albo czyste ręce. Finał: Pimpek przewodzi szczurom, Mietek prowadzi konkurencję.
-
-## 9. Wersja 1 (przed tą sesją)
-Gracz, kebab, klienci, szczury i maszynka, 3 noce i finał, rozmowy i notatnik, detale, menu, ustawienia.
+Pracujemy na `dev/eryk` (`main` jest stary). Tagi `v1.0` i `v2.0`; agent niczego nie wypychał na
+GitHub. W `v1.0` jest przesunięty węzeł `rest` (naprawione później).

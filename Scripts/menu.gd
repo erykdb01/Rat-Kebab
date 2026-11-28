@@ -4,6 +4,7 @@ extends Control
 const Game = preload("res://Scripts/game.gd")
 const Sfx = preload("res://Scripts/sfx.gd")
 const Settings = preload("res://Scripts/settings.gd")
+const SaveFile = preload("res://Scripts/save_file.gd")
 const GAME_SCENE := "res://Scenes/game.tscn"
 const RAT_SIZE := Vector2(144, 78)
 const FRAME_TIME := 0.12
@@ -11,11 +12,15 @@ const FRAME_TIME := 0.12
 var _time := 0.0
 var _rats: Array[Dictionary] = []
 var _settings := Settings.new()
+var _armed: Button # "nowa gra" czekająca na potwierdzenie skasowania zapisu
+var _armed_text := ""
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	%Play.pressed.connect(_new_game)
-	%Continue.pressed.connect(get_tree().change_scene_to_file.bind(GAME_SCENE))
+	%Play.pressed.connect(_new_game.bind(%Play, false))
+	%Endless.pressed.connect(_new_game.bind(%Endless, true))
+	%Continue.pressed.connect(_continue.bind(false))
+	%ContinueEndless.pressed.connect(_continue.bind(true))
 	%Controls.pressed.connect(func(): _show_help(not %Help.visible))
 	%Quit.pressed.connect(get_tree().quit)
 	Settings.apply_saved()
@@ -29,11 +34,14 @@ func _ready() -> void:
 		$Box.show()
 		_blur_all(false)
 		%Settings.grab_focus())
-	# Postęp pamiętany tylko do wyłączenia gry.
-	%Continue.visible = not Game.save.is_empty()
+	_show_continue(%Continue, "Kontynuuj fabułę", false)
+	_show_continue(%ContinueEndless, "Kontynuuj Endless", true)
+	if SaveFile.record() > 0:
+		%Endless.text += " (rekord: %d)" % SaveFile.record()
 	if %Continue.visible:
-		%Continue.text = "Kontynuuj (noc %d)" % Game.save["night"]
 		%Continue.grab_focus()
+	elif %ContinueEndless.visible:
+		%ContinueEndless.grab_focus()
 	else:
 		%Play.grab_focus()
 	Sfx.make_loop($radio, "radio")
@@ -88,6 +96,25 @@ func _show_help(on: bool) -> void:
 func _blur_all(on: bool) -> void:
 	%Blur.material.set_shader_parameter("full", 1.0 if on else 0.0)
 
-func _new_game() -> void:
-	Game.new_game()
+# Przycisk widać tylko, gdy w tym trybie jest zapis.
+func _show_continue(button: Button, text: String, endless: bool) -> void:
+	var state := SaveFile.read(endless)
+	button.visible = not state.is_empty()
+	if button.visible:
+		button.text = "%s (noc %d)" % [text, state["night"]]
+
+func _continue(endless: bool) -> void:
+	Game.continue_game(endless)
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+# Nowa gra kasuje zapis, więc wtedy trzeba kliknąć drugi raz.
+func _new_game(button: Button, endless: bool) -> void:
+	if button != _armed and not SaveFile.read(endless).is_empty():
+		if _armed:
+			_armed.text = _armed_text
+		_armed = button
+		_armed_text = button.text
+		button.text = "Na pewno? Skasuje zapis"
+		return
+	Game.new_game(endless)
 	get_tree().change_scene_to_file(GAME_SCENE)

@@ -48,6 +48,9 @@ const FILTER_PIXELS := 2.0 # wielkość piksela interfejsu walki
 var hp := MAX_HP
 var bag_free := true # czy worek jest pusty (ustawia sewer.gd)
 var knife: Node3D # nóż przed kamerą (ustawia sewer.gd)
+var damage_scale := 1.0 # ostrzejszy nóż z hurtowni daje więcej
+var rat_hp_scale := 1.0 # w trybie Endless szczury z nocy na noc są twardsze
+var rat_bite_scale := 1.0 # i gryzą mocniej
 var enemies: Array[StringName] = [] # pierwszy walczy, reszta czeka
 var _enemy_hp := 0
 var _stamina := MAX_STAMINA
@@ -129,7 +132,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _next_enemy() -> void:
 	var kind: Dictionary = KINDS[enemies[0]]
-	_enemy_hp = kind["hp"]
+	_enemy_hp = ceili(kind["hp"] * rat_hp_scale)
 	_enemy.texture = load("res://Textures/szczury/%s_0.png" % kind["texture"])
 	_enemy.size = SPRITE_SIZE * kind["size"]
 	_enemy.modulate = _tint()
@@ -198,6 +201,7 @@ func _attack(stab: bool) -> void:
 		_sequence([_rat_turn])
 		return
 	var damage := randi_range(10, 13) if stab else randi_range(4, 6)
+	damage = ceili(damage * damage_scale)
 	if counter:
 		damage = ceili(damage * COUNTER_BONUS)
 	if not stab and _intent == &"curl":
@@ -241,7 +245,7 @@ func _bag() -> void:
 	_counter = false
 	_guard_streak = 0
 	var kind: Dictionary = KINDS[enemies[0]]
-	var health := float(_enemy_hp) / float(kind["hp"])
+	var health := _enemy_hp / _enemy_bar.max_value # max_value to pełne zdrowie
 	_tell("Otwierasz worek...")
 	_qte = Qte.new()
 	add_child(_qte)
@@ -278,7 +282,7 @@ func _rat_turn() -> void:
 		_tell("%s czeka skulony." % kind["name"])
 		_sequence([_player_turn])
 		return
-	var damage := randi_range(kind["bite"][0], kind["bite"][1])
+	var damage := ceili(randi_range(kind["bite"][0], kind["bite"][1]) * rat_bite_scale)
 	var leap := _intent == &"leap"
 	if leap:
 		damage = roundi(damage * LEAP_POWER)

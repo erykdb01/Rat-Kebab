@@ -97,7 +97,7 @@ anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 64.0
 offset_right = 464.0
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="Title" type="Label" parent="Box"]
@@ -114,7 +114,7 @@ text = "RAT KEBAB"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.58, 0.5, 1)
 theme_override_font_sizes/font_size = 20
-text = "Nocna zmiana. Trzy noce do czynszu."
+text = "Nocna zmiana. Czynsz sam się nie zapłaci."
 
 [node name="Gap" type="Control" parent="Box"]
 custom_minimum_size = Vector2(0, 18)
@@ -134,7 +134,24 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 custom_minimum_size = Vector2(300, 0)
-text = "Nowa gra"
+text = "Nowa gra: fabuła"
+alignment = 0
+
+[node name="ContinueEndless" type="Button" parent="Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(300, 0)
+text = "Kontynuuj Endless"
+alignment = 0
+
+[node name="Endless" type="Button" parent="Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(300, 0)
+text = "Nowa gra: Endless"
 alignment = 0
 
 [node name="Controls" type="Button" parent="Box"]
@@ -187,13 +204,16 @@ text = "WASD – chodzenie,  Ctrl – kucanie
 E / lewy przycisk – użyj, weź, porozmawiaj
 Tab – notatnik,  Q – zawołaj po imieniu
 R – wyjmij lub schowaj szczura z worka
-G – zjedz kebaba ze szczurem (jedyne leczenie)
+H – bandaż,  G – zjedz kebaba z mięsem (leczy mało)
 F – latarka,  Esc – pauza
 Walka: 1–5 lub mysz,  minigry: WASD lub strzałki
 
 Mięso: właz w altanie prowadzi do kanałów. Ubij
-szczury i zmiel truchła (1 porcja, wielki szczur 3).
+szczury i zmiel truchła (2 porcje, wielki szczur 6).
 Obróć tabliczkę przy drzwiach, żeby otworzyć lokal;
 po 4 minutach otworzy się sam i wpadnie tłum.
 Zapytaj klienta o zamówienie, potem o imię i zapisz
-je sam. Zrób kebaba i zanieś go albo zawołaj klienta."
+je sam. Zrób kebaba i zanieś go albo zawołaj klienta.
+Po nocy zamów towar: kurier przyniesie go następnej.
+Od 2. nocy obowiązuje zasada z kartki kierownika.
+Gra zapisuje się po zakupach między nocami."

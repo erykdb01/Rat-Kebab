@@ -10,6 +10,7 @@ signal fined
 signal rat_served # kebab ze szczurem dla kogoś, kto go nie zamawiał
 signal reviewed(stars: int, text: String, author: String)
 signal pimpek_returned(customer: Node)
+signal delivered # kurier oddał paczkę
 
 enum State { ENTERING, WAITING, WALKING, EATING, FAREWELL, LEAVING }
 
@@ -18,7 +19,8 @@ const Dialogs = preload("res://Scripts/dialogs.gd")
 const Sfx = preload("res://Scripts/sfx.gd")
 const Night = preload("res://Scripts/night.gd")
 const Speech = preload("res://Scripts/speech.gd")
-const PHOTO := "res://Textures/zdjecia/%s.%s"
+const Rules = preload("res://Scripts/rules.gd")
+const PHOTO:= "res://Textures/zdjecia/%s.%s"
 const PHOTO_TYPES: Array[String] = ["png", "jpg", "webp"]
 # Zdjęcia losowane według płci: te z głównego folderu (PHOTOS) i wszystkie z EXTRA_PHOTOS.
 const PHOTOS := {
@@ -41,7 +43,7 @@ const MUSIC_GROUP := &"customer_music" # po tej grupie radio wie, kiedy się prz
 const CHARACTER_LOOKS := {"kaseko": "res://Textures/zdjecia/kaseko_anim.png"}
 const GIANT_LAYERS := 10 # tyle składników ma gigant (najwyżej MAX_LAYERS z prep_board.gd)
 const GIANT_PRICE := 35 # zamiast BASE_PRICE
-const SECRET_CHANCE := 0.12# zwykły klient po cichu zamawia żywego szczura
+const SECRET_CHANCE := 0.12 #zwykły klient po cichu zamawia żywego szczura
 const DEFAULT_NERVES := 3 # po tylu irytacjach wychodzi ("nerwy" w dialogi.json)
 const QUEUE_DRAIN := 0.5 # w kolejce cierpliwość ubywa wolniej
 const QUEUE_COMPLAINT := 40.0 # co tyle sekund w kolejce narzeka
@@ -67,11 +69,13 @@ const TYPES := {
 	&"smakosz": [&"gourmet", 90.0, 10],
 	&"wlasciciel": [&"owner", 110.0, 0],
 	&"kaseko": [&"regular", 150.0, 15],
+	&"kurier": [&"courier", 60.0, 0], # nie zamawia i czeka bez końca
 }
 
 static var _photos := {} # gotowe klatki zdjęć, żeby nie przerabiać ich przy każdym wejściu
 
-var kind := &"regular" # regular, sanepid, gourmet, owner
+var kind := &"regular" # regular, sanepid, gourmet, owner, courier
+var question_place := randi() # gdzie na liście pytań sanepidu stoi to zdradzające
 var patience := 75.0
 var tip := 5
 var character := "" # klucz w "postacie"
@@ -86,6 +90,7 @@ var called := false # zawołany po imieniu, czeka przy ladzie
 var talking := false # w trakcie rozmowy cierpliwość stoi
 var secret := false # chce po cichu żywego szczura w kebabie
 var giant := false # zamawia gigantycznego kebaba
+var rule := &"" # zasada nocy (rules.gd); ustawić przed start()
 var queued := false # ktoś, kto przyszedł wcześniej, jeszcze czeka (ustawia game.gd)
 var gender := "m"
 var look := "" # ścieżka wylosowanego zdjęcia
@@ -127,6 +132,8 @@ func start(type_id: StringName, new_character: String, new_gender: String, new_n
 	var stats: Array = TYPES[type_id]
 	kind = stats[0]
 	giant = type_id == &"kaseko"
+	if giant:
+		rule = &"" # gigant ma już komplet składników
 	patience = stats[1]
 	tip = stats[2]
 	character = new_character
@@ -165,6 +172,8 @@ func _process(delta: float) -> void:
 			_walk(delta)
 
 func get_prompt(player) -> String:
+	if kind == &"courier":
+		return "[E] Kurier: odbierz paczkę"
 	if not player.held:
 		return "[E] Porozmawiaj"
 	if player.held is Kebab:
@@ -174,7 +183,8 @@ func get_prompt(player) -> String:
 	return "[E] Daj szczura" if player.held.is_in_group("rat") else "Klient tego nie chce"
 
 func interact(player) -> void:
-	if not player.held:
+	# Z kurierem rozmawia się nawet z zajętymi rękami.
+	if not player.held or kind == &"courier":
 		if state == State.WAITING or state == State.EATING:
 			talk_requested.emit(self)
 		return
@@ -228,7 +238,18 @@ func throw_out(reaction := "") -> void:
 	_leave(reaction if reaction else _line("wyproszony"), 1, _line("opinia_wyproszony"))
 
 func can_take_order() -> bool:
-	return kind != &"owner" and state == State.WAITING
+	return not kind in [&"owner", &"courier"] and state == State.WAITING
+
+# Pytanie, które pada tylko wobec sanepidu: odpowiedź go zdradza.
+func ask_suspicious() -> void:
+	say(_line("sanepid_wpadka"))
+
+# Kurier oddaje paczkę i wychodzi.
+func hand_over() -> void:
+	if state != State.WAITING:
+		return
+	delivered.emit()
+	_leave(_line("po_odbiorze"), 5, "")
 
 func ask_order() -> void:
 	if not ordered:
@@ -300,13 +321,13 @@ func say_already_here() -> void:
 	say(_line("juz_stoje"))
 
 func is_hungry() -> bool:
-	return not fed and (state == State.WAITING or state == State.WALKING)
+	return kind != &"courier" and not fed and (state == State.WAITING or state == State.WALKING)
 
 # --- Szczury i światło ---
 
 # Czy klient jest w lokalu i może się przejąć szczurem.
 func can_see_rat() -> bool:
-	if wants_rat() or kind == &"owner":
+	if wants_rat() or kind in [&"owner", &"courier"]:
 		return false
 	return state != State.FAREWELL and state != State.LEAVING and global_position.z > FRONT_WALL_Z
 
@@ -410,9 +431,9 @@ func _animate(delta: float) -> void:
 func _line(key: String, values := {}) -> String:
 	return Dialogs.line(character, key, values)
 
-func _fine() -> void:
+func _fine(text := "mandat") -> void:
 	fined.emit()
-	_leave(_line("mandat"), 1, _line("opinia_widzial_szczura"))
+	_leave(_line(text), 1, _line("opinia_widzial_szczura"))
 
 func _owner_takes(player) -> void:
 	if player.held.is_in_group("pimpek"):
@@ -431,7 +452,7 @@ func _owner_takes(player) -> void:
 		_leave(_line("pimpek_w_kebabie"), 1, _line("opinia_szczur"))
 
 func _make_order() -> void:
-	if kind == &"owner":
+	if kind in [&"owner", &"courier"]:
 		return
 	if giant:
 		_make_giant_order()
@@ -442,7 +463,8 @@ func _make_order() -> void:
 		and randf() < SECRET_CHANCE
 	if wants_rat():
 		order.append(&"rat")
-	if randf() < 0.3:
+	# Sanepid bierze pojedyncze mięso: wystarczy jedna porcja prawdziwego.
+	if randf() < 0.3 and kind != &"sanepid":
 		order.append(&"meat")
 	if randf() < 0.6:
 		order.append(&"salad")
@@ -450,7 +472,7 @@ func _make_order() -> void:
 		order.append(&"sauce")
 	if randf() < 0.15:
 		order.append(&"tortilla")
-	strict = not wants_rat() and order.size() > 1 and randf() < 0.3
+	strict = not wants_rat() and not rule in Rules.RECIPE and order.size() > 1 and randf() < 0.3
 	if strict:
 		order.shuffle()
 
@@ -496,20 +518,47 @@ func _rate(contents: Array[StringName]) -> void:
 		else:
 			_leave(_line("szczur_w_kebabie"), 1, _line("opinia_szczur"))
 		return
+	# "meat" to mięso ze szczura; sanepid pozna je po smaku.
+	if kind == &"sanepid" and &"meat" in contents:
+		served.emit(self, 0, false)
+		_fine("mandat_mieso")
+		return
+	# Poza tym prawdziwe mięso liczy się jak zwykłe.
+	var layers: Array[StringName] = []
+	for id in contents:
+		layers.append(&"meat" if id == &"real_meat" else id)
+	contents = layers
 	if not &"meat" in contents:
 		served.emit(self, 0, false)
 		_leave(_line("bez_miesa"), 1, _line("opinia_bez_miesa"))
 		return
 
+	# Zasada nocy może wymagać składnika, o którym klient nie mówił.
+	var wanted := order.duplicate()
+	if rule == &"surowka" and not &"salad" in wanted:
+		wanted.append(&"salad")
+	if rule == &"tortilla" and not &"tortilla" in wanted:
+		wanted.append(&"tortilla")
 	var mistakes := 0
 	for id in COUNTED:
-		mistakes += absi(contents.count(id) - order.count(id))
+		mistakes += absi(contents.count(id) - wanted.count(id))
 	var wrong_order := strict and mistakes == 0 and contents != order
 	if wrong_order:
 		mistakes = 1
+	var misplaced: bool = (rule == &"sos_na_wierzchu" and &"sauce" in contents
+			and contents[-1] != &"sauce") \
+		or (rule == &"mieso_na_spodzie" and contents[0] != &"meat")
+	if misplaced:
+		mistakes += 1
+	var broke_rule: bool = misplaced or (rule == &"surowka" and not &"salad" in contents) \
+		or (rule == &"tortilla" and not &"tortilla" in contents)
 	var base := GIANT_PRICE if giant else BASE_PRICE
+	var mistake_cost := MISTAKE_COST
+	if rule == &"drozyzna":
+		base += Rules.PRICE_BONUS
+		mistake_cost *= Rules.MISTAKE_FACTOR
 	var price := base + DOUBLE_MEAT_PRICE * (order.count(&"meat") - 1)
-	var payment := maxi(price - mistakes * MISTAKE_COST, 0)
+	var payment := maxi(price - mistakes * mistake_cost, 0)
 	if wanted_rat and &"rat" in contents:
 		payment *= 2
 	var reaction := ""
@@ -517,6 +566,10 @@ func _rate(contents: Array[StringName]) -> void:
 		reaction = _line("brak_szczura")
 		_opinion = _line("opinia_brak_szczura")
 		_stars = 2
+	elif broke_rule:
+		reaction = _line("zlamana_zasada")
+		_opinion = _line("opinie_ok" if mistakes == 1 else "opinie_zle")
+		_stars = 3 if mistakes == 1 else 2
 	elif wrong_order:
 		reaction = _line("zla_kolejnosc")
 		_opinion = _line("opinie_ok")
@@ -530,7 +583,7 @@ func _rate(contents: Array[StringName]) -> void:
 		_opinion = _line("opinie_super")
 		_stars = 4
 		if time_left > _max_time * 0.5:
-			payment += tip
+			payment += tip * (Rules.TIP_FACTOR if rule == &"napiwki" else 1)
 			reaction += "\n" + _line("napiwek")
 			_stars = 5
 	if payment > 0:
@@ -594,6 +647,8 @@ func _start_eating() -> void:
 	say(_line("smacznego"))
 
 func _wait(delta: float) -> void:
+	if kind == &"courier":
+		return
 	time_left -= delta * (QUEUE_DRAIN if queued else 1.0)
 	if queued:
 		_queue_time += delta
@@ -608,7 +663,7 @@ func _wait(delta: float) -> void:
 
 # Irytacja czekającego klienta: przy przedostatniej ostrzega, przy ostatniej wychodzi.
 func _annoy(amount := 1) -> void:
-	if state != State.WAITING:
+	if state != State.WAITING or kind == &"courier":
 		return
 	_annoyance += amount
 	var nerves := int(Dialogs.character(character).get("nerwy", DEFAULT_NERVES))
@@ -624,7 +679,8 @@ func _leave(text: String, stars: int, review: String) -> void:
 	collision_layer = 0
 	if stars <= 1:
 		Sfx.play_at(self, "angry")
-	reviewed.emit(stars, review, display_name())
+	if kind != &"courier":
+		reviewed.emit(stars, review, display_name())
 
 func _walk_out() -> void:
 	# Od stolika najpierw w bok do przejścia, od lady tak samo.

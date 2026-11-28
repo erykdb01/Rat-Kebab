@@ -101,6 +101,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _show_main() -> void:
 	var list := []
+	if customer.kind == &"courier":
+		_show([_option("odbierz", func(): customer.hand_over()), _option("pogadaj", _chat),
+			_option("koniec_przed", close)])
+		return
 	if customer.can_take_order():
 		var key := "powtorz" if customer.ordered else "zamowienie"
 		list.append(_option(key, _ask_order))
@@ -114,6 +118,9 @@ func _show_main() -> void:
 	list.append(_throw_out_option({}))
 	var end_key := "koniec_po" if customer.ordered else "koniec_przed"
 	list.append(_option(end_key, close))
+	# Jedyna wskazówka, że to sanepid: jedno pytanie więcej, w przypadkowym miejscu listy.
+	if customer.kind == &"sanepid":
+		list.insert(customer.question_place % list.size(), _option("kontrola", _ask_suspicious))
 	_show(list)
 
 # talk = {"odpowiedzi": [...], "wypros": {...}}
@@ -124,7 +131,8 @@ func _show_replies(talk: Dictionary) -> void:
 	if list.is_empty():
 		_show_main()
 		return
-	list.append(_throw_out_option(talk))
+	if customer.kind != &"courier":
+		list.append(_throw_out_option(talk))
 	_show(list)
 
 # Wyproszenie pasujące do kwestii klienta, a gdy jej nie ma, losowe.
@@ -155,6 +163,10 @@ func _reply(reply: Dictionary, talk: Dictionary) -> void:
 
 func _ask_order() -> void:
 	customer.ask_order()
+	_show_main()
+
+func _ask_suspicious() -> void:
+	customer.ask_suspicious()
 	_show_main()
 
 func _ask_name() -> void:
