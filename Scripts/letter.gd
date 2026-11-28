@@ -6,15 +6,17 @@ const CHARS_PER_SECOND := 55.0
 const PAPER_SIZE := Vector2(620, 500)
 const PAPER := Color(0.78, 0.72, 0.6)
 const INK := Color(0.14, 0.1, 0.08)
-# Wstawki: {czynsz}, {noce}, {minuty}
+# Wstawki: {czynsz}, {podwyzka}, {bandaze}, {kebaby}, {minuty}
 const PAGES: Array[String] = [
 	"""Nowy Pracowniku!
 
-Przez następne parę dni będziesz tu pracować. Nocna zmiana, od 22:00 do czwartej, razem {noce} noce.
+Nocna zmiana, od 22:00 do czwartej. Do odwołania.
 
-Czynsz za lokal to {czynsz} zł. Płacisz po ostatniej nocy.
+Czynsz płacisz po każdej nocy: na początek {czynsz} zł, potem co noc o {podwyzka} zł więcej. Nie zapłacisz – koniec.
 
-Póki co nie stać nas na kupowanie mięsa. Dobra wiadomość: nasza franczyza znalazła lepsze i smaczniejsze sposoby.""",
+Organizm też ma granice: w ciągu nocy najwyżej {bandaze} bandaże i {kebaby} kebaby na rany.
+
+Mięsa nadal nie kupujemy. Nasza franczyza znalazła lepsze sposoby.""",
 	"""Sposoby biegają w kanałach. Właz jest w altanie śmietnikowej na podwórku, nóż leży pod drabiną.
 
 Truchła zmielisz w maszynce (1 szczur = 2 porcje). Żywego schowasz do worka ([R] wyjmuje go i chowa). Niektórzy klienci po cichu o takiego proszą.
@@ -32,19 +34,7 @@ Powodzenia. Nie dzwoń.
         Kierownik rejonu""",
 ]
 
-# Pierwsza strona w trybie Endless. Wstawki: {czynsz}, {podwyzka}, {bandaze}, {kebaby}
-const ENDLESS_PAGE := """Nowy Pracowniku!
-
-Nocna zmiana, od 22:00 do czwartej. Do odwołania.
-
-Czynsz płacisz po każdej nocy: na początek {czynsz} zł, potem co noc o {podwyzka} zł więcej. Nie zapłacisz – koniec.
-
-Organizm też ma granice: w ciągu nocy najwyżej {bandaze} bandaże i {kebaby} kebaby na rany.
-
-Mięsa nadal nie kupujemy. Nasza franczyza znalazła lepsze sposoby."""
-
 var values := {} # wstawki do tekstu; ustawić przed dodaniem do sceny
-var endless := false # ustawić przed dodaniem do sceny
 var _page := 0
 var _text := Label.new()
 var _hint := Label.new()
@@ -123,7 +113,7 @@ func _on_click(event: InputEvent) -> void:
 		_advance()
 
 func _show_page() -> void:
-	_text.text = (ENDLESS_PAGE if endless and _page == 0 else PAGES[_page]).format(values)
+	_text.text = PAGES[_page].format(values)
 	_text.visible_ratio = 0.0
 	_hint.text = "%d/%d · kliknij, by %s" % [_page + 1, PAGES.size(),
 		"czytać dalej" if _page < PAGES.size() - 1 else "zacząć zmianę"]

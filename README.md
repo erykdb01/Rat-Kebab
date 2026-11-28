@@ -9,19 +9,18 @@ a mięso zdobywasz w kanałach pod altaną śmietnikową. Świat jest low-poly, 
 2. **Obsługa.** Zapytaj klienta o zamówienie i imię, zapisz je w notatniku, złóż kebaba i zanieś go
    albo zawołaj klienta po imieniu. Klienci czekają dłużej w kolejce, ale łatwo ich zdenerwować.
 3. **Uważaj.** Szczur w lokalu płoszy gości, a sanepid zdradza się tylko jednym dodatkowym pytaniem
-   w rozmowie i pozna szczurze mięso po smaku. Niektórzy po cichu proszą o żywego szczura. Pani od
-   Pimpka szuka swojego pupila.
+   w rozmowie i pozna szczurze mięso po smaku. Niektórzy po cichu proszą o żywego szczura.
 4. **Zakupy.** Po nocy zamów w hurtowni bandaże, prawdziwe mięso lub ulepszenia. Kurier przyniesie
    je w trakcie następnej nocy – odbierz od niego paczkę.
 5. **Zasada nocy.** Od drugiej nocy kierownik narzuca zasadę (np. surówka w każdym kebabie). Klienci
    o niej nie mówią; masz ją na ekranie.
 
-## Tryby i zapis
-- **Fabuła:** trzy noce i czynsz do zapłacenia na koniec (z tej samej kasy co zakupy). Finałów jest kilka.
-- **Endless:** czynsz po każdej nocy, coraz wyższy; coraz więcej klientów i groźniejsze szczury.
-  Na noc działają najwyżej 3 bandaże i 4 kebaby na rany. Rekord to liczba opłaconych nocy.
+## Czynsz i zapis
+Gra trwa do pierwszego niezapłaconego czynszu. Czynsz płacisz po każdej nocy (z tej samej kasy co
+zakupy) i co noc rośnie; przybywa klientów, a szczury są groźniejsze. Na noc działają najwyżej
+3 bandaże i 4 kebaby na rany. Rekord to liczba opłaconych nocy.
 
-Gra zapisuje się sama po zakupach między nocami, osobno dla każdego trybu.
+Gra zapisuje się sama po zakupach między nocami.
 
 ## Sterowanie
 | Klawisz | Działanie |

@@ -7,9 +7,7 @@ extends Area3D
 signal served(customer: Node, payment: int, may_sit: bool)
 signal talk_requested(customer: Node)
 signal fined
-signal rat_served # kebab ze szczurem dla kogoś, kto go nie zamawiał
 signal reviewed(stars: int, text: String, author: String)
-signal pimpek_returned(customer: Node)
 signal delivered # kurier oddał paczkę
 
 enum State { ENTERING, WAITING, WALKING, EATING, FAREWELL, LEAVING }
@@ -67,14 +65,13 @@ const TYPES := {
 	&"babcia": [&"regular", 110.0, 2],
 	&"sanepid": [&"sanepid", 75.0, 5],
 	&"smakosz": [&"gourmet", 90.0, 10],
-	&"wlasciciel": [&"owner", 110.0, 0],
 	&"kaseko": [&"regular", 150.0, 15],
 	&"kurier": [&"courier", 60.0, 0], # nie zamawia i czeka bez końca
 }
 
 static var _photos := {} # gotowe klatki zdjęć, żeby nie przerabiać ich przy każdym wejściu
 
-var kind := &"regular" # regular, sanepid, gourmet, owner, courier
+var kind := &"regular" # regular, sanepid, gourmet, courier
 var question_place := randi() # gdzie na liście pytań sanepidu stoi to zdradzające
 var patience := 75.0
 var tip := 5
@@ -178,8 +175,6 @@ func get_prompt(player) -> String:
 		return "[E] Porozmawiaj"
 	if player.held is Kebab:
 		return "[E] Podaj kebaba"
-	if kind == &"owner" and player.held.is_in_group("pimpek"):
-		return "[E] Oddaj Pimpka"
 	return "[E] Daj szczura" if player.held.is_in_group("rat") else "Klient tego nie chce"
 
 func interact(player) -> void:
@@ -190,9 +185,7 @@ func interact(player) -> void:
 		return
 	if state != State.WAITING:
 		return
-	if kind == &"owner":
-		_owner_takes(player)
-	elif player.held.is_in_group("rat"):
+	if player.held.is_in_group("rat"):
 		player.discard()
 		served.emit(self, 0, false)
 		if wants_rat():
@@ -238,7 +231,7 @@ func throw_out(reaction := "") -> void:
 	_leave(reaction if reaction else _line("wyproszony"), 1, _line("opinia_wyproszony"))
 
 func can_take_order() -> bool:
-	return not kind in [&"owner", &"courier"] and state == State.WAITING
+	return kind != &"courier" and state == State.WAITING
 
 # Pytanie, które pada tylko wobec sanepidu: odpowiedź go zdradza.
 func ask_suspicious() -> void:
@@ -295,10 +288,6 @@ func apply_reply(reply: Dictionary) -> void:
 	elif seconds < 0.0:
 		_annoy(2 if seconds <= -20.0 else 1)
 
-# Właścicielce powiedziano, że Pimpka nie ma.
-func dismiss() -> void:
-	_leave(_line("nie_widziano"), 2, _line("opinia_rezygnacja"))
-
 # --- Stolik i wołanie ---
 
 # Idzie do stolika (czekać albo jeść).
@@ -327,7 +316,7 @@ func is_hungry() -> bool:
 
 # Czy klient jest w lokalu i może się przejąć szczurem.
 func can_see_rat() -> bool:
-	if wants_rat() or kind in [&"owner", &"courier"]:
+	if wants_rat() or kind == &"courier":
 		return false
 	return state != State.FAREWELL and state != State.LEAVING and global_position.z > FRONT_WALL_Z
 
@@ -435,24 +424,8 @@ func _fine(text := "mandat") -> void:
 	fined.emit()
 	_leave(_line(text), 1, _line("opinia_widzial_szczura"))
 
-func _owner_takes(player) -> void:
-	if player.held.is_in_group("pimpek"):
-		pimpek_returned.emit(self)
-		player.discard()
-		_leave(_line("pimpek_oddany"), 5, _line("opinie_super"))
-	elif player.held.is_in_group("rat"):
-		say(_line("nie_pimpek"))
-	elif player.held is Kebab:
-		if not &"rat" in player.held.contents:
-			say(_line("nie_glodna"))
-			return
-		player.discard()
-		rat_served.emit()
-		served.emit(self, 0, false)
-		_leave(_line("pimpek_w_kebabie"), 1, _line("opinia_szczur"))
-
 func _make_order() -> void:
-	if kind in [&"owner", &"courier"]:
+	if kind == &"courier":
 		return
 	if giant:
 		_make_giant_order()
@@ -511,7 +484,6 @@ func _order_text() -> String:
 func _rate(contents: Array[StringName]) -> void:
 	var wanted_rat := wants_rat()
 	if &"rat" in contents and not wanted_rat:
-		rat_served.emit()
 		served.emit(self, 0, false)
 		if kind == &"sanepid":
 			_fine()
@@ -656,7 +628,7 @@ func _wait(delta: float) -> void:
 			_queue_time = 0.0
 			say(_line("ponaglenia_kolejka"))
 	if time_left <= 0.0:
-		_leave(_line("rezygnacja"), 2 if kind == &"owner" else 1, _line("opinia_rezygnacja"))
+		_leave(_line("rezygnacja"), 1, _line("opinia_rezygnacja"))
 	elif not _complained and time_left <= _max_time * 0.4:
 		_complained = true
 		say(_line("ponaglenia"))

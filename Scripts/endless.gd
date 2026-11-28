@@ -1,5 +1,5 @@
 extends RefCounted
-# Tryb Endless: noce bez końca i czynsz po każdej. Wszystkie liczby trudności są tutaj.
+# Noce bez końca i czynsz po każdej. Wszystkie liczby trudności są tutaj.
 # Założenie: dobra noc to ok. 25 zł z klienta. Czynsz zostawia na początku spory zapas, a od
 # ok. 11. nocy (gdy klientów już nie przybywa) przerasta zarobek i zjada oszczędności.
 
@@ -9,7 +9,6 @@ const CUSTOMERS_START := 8
 const CUSTOMERS_STEP := 2
 const CUSTOMERS_MAX := 20
 const SECOND_SANEPID_NIGHT := 8
-const OWNER_CHANCE := 0.5 # pani od Pimpka, od 2. nocy
 const PACE_STEP := 0.05 # o tyle krótsze przerwy między klientami i szczurami co noc
 const PACE_MIN := 0.6
 const PATIENCE_STEP := 0.03
@@ -44,7 +43,7 @@ static func rat_bite(night: int) -> float:
 	return minf(1.0 + RAT_BITE_STEP * (night - 1), RAT_BITE_MAX)
 
 # Kto przychodzi (bez Kaseko; kolejność losuje game.gd).
-static func customers(night: int, pimpek_free: bool) -> Array[StringName]:
+static func customers(night: int) -> Array[StringName]:
 	var list: Array[StringName] = [&"student", &"smakosz"]
 	if night % 2 == 1:
 		list.append(&"babcia")
@@ -52,8 +51,6 @@ static func customers(night: int, pimpek_free: bool) -> Array[StringName]:
 		list.append(&"sanepid")
 	if night >= SECOND_SANEPID_NIGHT:
 		list.append(&"sanepid")
-	if night >= 2 and pimpek_free and randf() < OWNER_CHANCE:
-		list.append(&"wlasciciel")
 	for i in mini(2 + night / 3, 4):
 		list.append(&"charakter")
 	var count := mini(CUSTOMERS_START + CUSTOMERS_STEP * (night - 1), CUSTOMERS_MAX)

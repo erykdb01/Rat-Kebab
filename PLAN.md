@@ -17,8 +17,8 @@ Jak grać i sterowanie: `README.md`.
 1. **Przygotowania** (4 min): kanały pod altaną, walka ze szczurami, maszynka, otwarcie lokalu.
 2. **Noc:** rozmowa, zamówienie i imię do notatnika, kebab, wydanie przy ladzie lub po zawołaniu.
 3. **Między nocami:** podsumowanie z opiniami, hurtownia (dostawa kurierem następnej nocy), zapis.
-4. **Koniec:** w fabule po 3 nocach czynsz i jedno z 6 zakończeń; w Endless gra trwa do pierwszego
-   niezapłaconego czynszu.
+4. **Koniec:** czynsz po każdej nocy; gra trwa do pierwszego niezapłaconego (tryb „Endless”,
+   jedyny).
 
 ## 3. Co zrobiliśmy
 
@@ -52,6 +52,11 @@ notatnik, menu, ustawienia.
 - tryb **Endless** (wersja wstępna) z rekordem opłaconych nocy;
 - zasada nocy od 2. nocy, w obu trybach.
 
+**2026-11-29** (jeszcze nie uruchamiane):
+- usunięty tryb fabularny (noce, finały, drugi zapis, przyciski w menu) – został sam Endless;
+- usunięty Pimpek: pani od Pimpka, szczur w kanałach, plakat, napisy, teksty i tekstury.
+  Opisy wersji wyżej są historyczne; całość jest w gicie do commita `0fc3a78`.
+
 ## 4. Do zrobienia
 
 - [ ] Endless: rozbudować kanały (czeka na wybór pomysłów).
@@ -68,10 +73,11 @@ notatnik, menu, ustawienia.
 - Klimat: pikselowo, ciemno, low-poly – także interfejsy minigier.
 - Zdjęcia klientów są losowane według płci, również postaciom charakterystycznym – **nie zmieniać**.
 - Gra jest prywatna: prawami do zdjęć się nie zajmujemy (wróci, jeśli gra trafi do innych).
-- Fabuła ma iść głównie przez **losowe** zdarzenia.
+- Tryb fabularny i Pimpek są usunięte „na razie”. Jeśli fabuła wróci, ma iść głównie przez
+  **losowe** zdarzenia.
 - Nowe składniki mają być równie „obrzydliwe” jak mięso ze szczura, każdy z własnym sposobem zdobycia.
 - Przygotowania trwają 4 min; w gnieździe 1–3 szczury; niezużyte mięso przechodzi na kolejną noc.
-- Pimpek siedzi w kanałach. Obce szczury pojawiają się na górze tylko jako intruzi; da się je złapać.
+- Obce szczury pojawiają się na górze tylko jako intruzi; da się je złapać.
 - Wielkiego szczura nie da się złapać do worka.
 - Zamiast awarii prądu – zacinająca się maszynka.
 - Sanepid to klient bez oznak; mandat, gdy szczur jest w lokalu lub trafi żywy w kebabie.
@@ -85,8 +91,8 @@ gra `Scenes/game.tscn`.
 
 | Obszar | Pliki (`Scripts/`) |
 |---|---|
-| Przebieg nocy, finał, stan między nocami (`static var save`, `endless`) | `game.gd` |
-| Zapis i rekord (`user://`), liczby Endless, zasady nocy | `save_file.gd`, `endless.gd`, `rules.gd` |
+| Przebieg nocy, koniec gry, stan między nocami (`static var save`) | `game.gd` |
+| Zapis i rekord (`user://`), liczby trudności, zasady nocy | `save_file.gd`, `endless.gd`, `rules.gd` |
 | Gracz i interakcje [E] (`get_prompt`, `interact`, warstwa 2) | `player.gd`, `hotspot.gd`, `item.gd` |
 | Klienci (`TYPES`, stany, ocena kebaba) | `customer.gd` |
 | Rozmowy, dymki, notatnik | `dialog_box.gd`, `dialogs.gd`, `speech.gd`, `notebook.gd` |
@@ -107,11 +113,11 @@ gra `Scenes/game.tscn`.
 
 ## 7. Zasady i liczby
 
-- Fabuła: 11 / 13 / 15 klientów plus Kaseko (1–2 razy). W lokalu najwyżej 5 osób.
+- Co noc Kaseko (1–2 razy) poza listą klientów. W lokalu najwyżej 5 osób.
 - Samoczynne otwarcie: tłum i 2 dodatkowych klientów.
 - Kebab 20 zł, +5 za dodatkową porcję mięsa, −8 za błąd, bez mięsa 0; napiwek za szybkie i bezbłędne.
   Gigant 35 zł. Kebab ze szczurem na zamówienie płatny podwójnie.
-- Mandat 90 zł. Czynsz w fabule 500 zł po 3. nocy, z tej samej kasy co zakupy.
+- Mandat 90 zł. Czynsz z tej samej kasy co zakupy.
 - Hurtownia: bandaż 20, prawdziwe mięso 60 (porcja), ostrzejszy nóż 80 (obrażenia ×1,35),
   szybsza maszynka 60 zł.
 - Zdrowie 50 na noc; po przegranej 3 i utrata połowy truchł z zejścia. Bandaż +30, kebab z mięsem +5.

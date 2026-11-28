@@ -37,8 +37,6 @@ const KINDS := {
 		"texture": "szczur", "size": 1.8, "tint": Color(0.75, 0.55, 0.5), "key_time": 0.0},
 	&"zloty": {"name": "Złoty szczur", "hp": 22, "bite": [5, 7], "dodge": 0.2,
 		"texture": "zloty", "size": 1.0, "tint": Color.WHITE, "key_time": 0.65},
-	&"pimpek": {"name": "Pimpek (czerwona kokardka)", "hp": 20, "bite": [3, 5], "dodge": 0.0,
-		"texture": "pimpek", "size": 1.0, "tint": Color.WHITE, "key_time": 0.8},
 }
 const SPRITE_SIZE := Vector2(288, 156)
 const SPRITE_TINT := Color(0.82, 0.82, 0.74) # szczur w półmroku kanału
@@ -49,7 +47,7 @@ var hp := MAX_HP
 var bag_free := true # czy worek jest pusty (ustawia sewer.gd)
 var knife: Node3D # nóż przed kamerą (ustawia sewer.gd)
 var damage_scale := 1.0 # ostrzejszy nóż z hurtowni daje więcej
-var rat_hp_scale := 1.0 # w trybie Endless szczury z nocy na noc są twardsze
+var rat_hp_scale := 1.0 # szczury z nocy na noc są twardsze
 var rat_bite_scale := 1.0 # i gryzą mocniej
 var enemies: Array[StringName] = [] # pierwszy walczy, reszta czeka
 var _enemy_hp := 0

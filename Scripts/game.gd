@@ -1,5 +1,5 @@
 extends Node3D
-# Stan gry: noce (fabuła: trzy i finał; Endless: do pierwszego niezapłaconego czynszu), kasa,
+# Stan gry: noce (aż do pierwszego niezapłaconego czynszu), kasa,
 # klienci (miejsca przy ladzie i przy stolikach), dostawy i szczury.
 
 const Customer = preload("res://Objects/customer.tscn")
@@ -7,7 +7,6 @@ const CustomerScript = preload("res://Scripts/customer.gd")
 const Rat = preload("res://Objects/rat.tscn")
 const Sfx = preload("res://Scripts/sfx.gd")
 const Dialogs = preload("res://Scripts/dialogs.gd")
-const Qte = preload("res://Scripts/qte.gd")
 const Battle = preload("res://Scripts/battle.gd")
 const KebabScript = preload("res://Scripts/kebab.gd")
 const Letter = preload("res://Scripts/letter.gd")
@@ -23,21 +22,9 @@ const START_BANDAGES := 1
 const DELIVERY_MIN_DELAY := 20.0 # kurier przychodzi tyle sekund po otwarciu
 const DELIVERY_MAX_DELAY := 45.0
 const DELIVERY_RETRY := 5.0 # gdy przy ladzie nie ma miejsca
-# Kto przychodzi w kolejnych nocach (kolejność jest losowana).
-const NIGHTS: Array = [
-	[&"regular", &"regular", &"regular", &"regular", &"regular", &"regular", &"charakter",
-		&"charakter", &"student", &"babcia", &"smakosz"],
-	[&"regular", &"regular", &"regular", &"regular", &"regular", &"regular", &"charakter",
-		&"charakter", &"charakter", &"student", &"smakosz", &"sanepid", &"wlasciciel"],
-	[&"regular", &"regular", &"regular", &"regular", &"regular", &"regular", &"regular",
-		&"charakter", &"charakter", &"charakter", &"student", &"babcia", &"smakosz", &"sanepid",
-		&"wlasciciel"],
-]
-const SPECIALS: Array[StringName] = [&"smakosz", &"sanepid", &"wlasciciel"]
+const SPECIALS: Array[StringName] = [&"smakosz", &"sanepid"]
 const KASEKO_TWICE_CHANCE := 0.5 # Kaseko przychodzi co noc, czasem dwa razy
-const RENT := 500
 const FINE := 90
-const PIMPEK_REWARD := 60
 const GOLD_BONUS := 50
 const GOLD_CHANCE := 0.15 # od 2. nocy, przy każdej nowej grupie szczurów w kanałach
 const NIGHT_LENGTH := 480.0 # tyle sekund zajmuje zegarowi dojście do 04:00
@@ -57,36 +44,30 @@ const PICKUP_SLOT := 5 # miejsce odbioru dla zawołanych (poza miejscami w count
 const PAIR_CHANCE := 0.3
 const MAX_INSIDE := 5
 const SIT_CHANCE := 0.6
-const CATCH_KEYS := 5 # łapanie Pimpka do worka
-const CATCH_KEY_TIME := 0.85
 const MIN_INVASION_DELAY := 140.0
 const MAX_INVASION_DELAY := 240.0
 const SNEAK_MIN_DISTANCE := 4.0 # szczur nie zakrada się przy graczu
 const SALA_X := -1.0 # na prawo od tej linii jest sala
-const REVIEWS_SHOWN := 3
+const REVIEWS_SHOWN := 1 # w podsumowaniu jest dużo liczb, więcej się nie mieści
 
 # Stan na początek bieżącej nocy; przeżywa przeładowanie sceny, a od 2. nocy leży też na
 # dysku (save_file.gd). Pusty = nowa gra.
 static var save := {}
-static var endless := false # wybrany tryb
 
 var night := 1
-var _rent := RENT # czynsz: w fabule po ostatniej nocy, w Endless po bieżącej
+var _rent := 0 # czynsz po bieżącej nocy
 var _rule := &"" # zasada tej nocy (rules.gd)
 var _next_rule := &""
-var _bandages_used := 0 # tej nocy (limit tylko w Endless)
+var _bandages_used := 0 # tej nocy
 var _kebabs_eaten := 0
 var money := 0
-var pimpek := "free" # free, returned, dead
-var fines := 0
-var rat_kebabs := 0 # kebaby ze szczurem podane komukolwiek poza smakoszem
 var _gold_seen := false
 var _night_running := false
 var _prep_left := PREP_TIME
 var _rush_left := 0 # ile tłocznych grup jeszcze przyjdzie
 var _elapsed := 0.0
 var _queue: Array[StringName] = [] # klienci, którzy jeszcze nie przyszli
-var _expected := 0 # płacący klienci tej nocy (bez właścicielki Pimpka)
+var _expected := 0 # klienci tej nocy
 var _paid := 0
 var _earned := 0
 var _rats_ground := 0
@@ -98,15 +79,13 @@ var _upgrades: Array = [] # kupione i dostarczone: &"knife", &"grinder"
 var _delivery := {} # zamówienie z poprzedniej nocy, którego kurier jeszcze nie oddał
 var _new_order := {} # zamówione w sklepie na następną noc
 
-# Kasuje zapis wybranego trybu.
-static func new_game(is_endless: bool) -> void:
-	endless = is_endless
+# Kasuje zapis.
+static func new_game() -> void:
 	save = {}
-	SaveFile.erase(endless)
+	SaveFile.erase()
 
-static func continue_game(is_endless: bool) -> void:
-	endless = is_endless
-	save = SaveFile.read(endless)
+static func continue_game() -> void:
+	save = SaveFile.read()
 
 @onready var hud = $hud
 @onready var overlay = $overlay
@@ -131,26 +110,21 @@ func _ready() -> void:
 	$player.bandages = save.get("bandages", START_BANDAGES)
 	$player.add_carcasses(save.get("carcasses", 0))
 	$player.add_big_carcasses(save.get("big_carcasses", 0))
-	$player.set_sack(save.get("sack", &""))
+	# W worku może być tylko zwykły szczur (starsze zapisy znały też inne).
+	$player.set_sack(&"szczur" if save.get("sack", &"") else &"")
 	$sewer.message.connect(hud.show_message.bind(5.0))
 	$sewer.gold_taken.connect(_on_gold_found)
 	$sewer.gold_chance = GOLD_CHANCE if night > 1 and not _gold_seen else 0.0
-	# Wolny Pimpek (nie w worku) siedzi w którymś gnieździe w kanałach.
-	$sewer.pimpek_free = pimpek == "free" and $player.sack != &"pimpek"
-	$sewer.pimpek_killed.connect(_on_pimpek_consumed)
 	$sewer.loot_found.connect(_on_loot_found)
 	$sewer.setup($player)
-	if endless:
-		$sewer.set_difficulty(Endless.rat_hp(night), Endless.rat_bite(night))
+	$sewer.set_difficulty(Endless.rat_hp(night), Endless.rat_bite(night))
 	_apply_upgrades()
 	$open_sign.opened.connect(_start_night)
 	Sfx.make_loop($ambient, "night")
 	$ambient.play()
-	_refresh_poster()
 	if night == 1:
 		var letter := Letter.new()
-		letter.endless = endless
-		letter.values = {"czynsz": _rent, "noce": NIGHTS.size(), "minuty": int(PREP_TIME / 60.0),
+		letter.values = {"czynsz": _rent, "minuty": int(PREP_TIME / 60.0),
 			"podwyzka": Endless.RENT_STEP, "bandaze": Endless.BANDAGE_LIMIT,
 			"kebaby": Endless.KEBAB_LIMIT}
 		add_child(letter)
@@ -173,12 +147,9 @@ func _process(delta: float) -> void:
 func _load_state() -> void:
 	night = save.get("night", 1)
 	money = save.get("money", 0)
-	pimpek = save.get("pimpek", "free")
-	fines = save.get("fines", 0)
-	rat_kebabs = save.get("rat_kebabs", 0)
 	_gold_seen = save.get("gold_seen", false)
 	_rule = save.get("rule", &"")
-	_rent = Endless.rent(night) if endless else RENT
+	_rent = Endless.rent(night)
 	if save.has("meat"):
 		$prep_station/source_meat.set_stock(save["meat"])
 	$prep_station/source_realmeat.set_stock(save.get("real_meat", 0))
@@ -188,8 +159,7 @@ func _load_state() -> void:
 
 func _next_state() -> Dictionary:
 	return {
-		"night": night + 1, "money": money, "pimpek": pimpek, "fines": fines,
-		"rat_kebabs": rat_kebabs, "gold_seen": _gold_seen,
+		"night": night + 1, "money": money, "gold_seen": _gold_seen,
 		# Porcje z mielącej lub zaciętej maszynki też trafiają do zapasu.
 		"meat": $prep_station/source_meat.stock + $grinder.unfinished(),
 		"carcasses": $player.carcasses, "rule": _next_rule,
@@ -201,12 +171,7 @@ func _next_state() -> Dictionary:
 # --- Noc ---
 
 func _build_queue() -> void:
-	_queue.assign(Endless.customers(night, pimpek == "free") if endless else NIGHTS[night - 1])
-	# Oddanego Pimpka nie ma po co szukać.
-	if pimpek == "returned":
-		var index := _queue.find(&"wlasciciel")
-		if index >= 0:
-			_queue[index] = &"regular"
+	_queue.assign(Endless.customers(night))
 	_queue.shuffle()
 	# Na początek zawsze ktoś zwyczajny.
 	for i in _queue.size():
@@ -219,7 +184,7 @@ func _build_queue() -> void:
 	_queue.insert(randi_range(1, _queue.size() / 2), &"kaseko")
 	if randf() < KASEKO_TWICE_CHANCE:
 		_queue.insert(randi_range(_queue.size() - 3, _queue.size()), &"kaseko")
-	_expected = _queue.size() - _queue.count(&"wlasciciel")
+	_expected = _queue.size()
 
 func _run_prep(delta: float) -> void:
 	var before := ceili(_prep_left)
@@ -261,8 +226,7 @@ func _run_night(delta: float) -> void:
 		_end_night()
 
 func _show_clock(text: String) -> void:
-	var number := str(night) if endless else "%d/%d" % [night, NIGHTS.size()]
-	hud.show_clock("Noc %s · %s" % [number, text])
+	hud.show_clock("Noc %d · %s" % [night, text])
 
 func _end_night() -> void:
 	_night_running = false
@@ -273,31 +237,24 @@ func _end_night() -> void:
 		_earned, money, _rent, _paid, _expected, _rats_ground]
 	if _night_fines > 0:
 		text += "\nMandaty: %d zł" % (_night_fines * FINE)
-	if endless and money < _rent:
-		_show_endless_over(text)
+	if money < _rent:
+		_show_game_over(text)
 		return
-	if endless:
-		money -= _rent
-		hud.show_money(money, _rent)
-		text += "\nCzynsz zapłacony, zostaje: %d zł (jutro czynsz: %d zł)" % [
-			money, Endless.rent(night + 1)]
-	var last := not endless and night == NIGHTS.size()
-	if not last:
-		_next_rule = Rules.pick(_rule)
-		text += "\nZasada na jutro: " + Rules.line(_next_rule)
-	# W Endless jest więcej liczb, więc mieści się mniej opinii.
-	text += "\n\n" + _review_text(1 if endless else REVIEWS_SHOWN)
-	if last:
-		overlay.show_summary("Koniec nocy %d" % night, text, "Zobacz finał", _show_finale)
-	else:
-		Sfx.play(overlay, "win")
-		overlay.show_summary("Koniec nocy %d" % night, text, "Do hurtowni", _open_shop)
+	money -= _rent
+	hud.show_money(money, _rent)
+	text += "\nCzynsz zapłacony, zostaje: %d zł (jutro czynsz: %d zł)" % [
+		money, Endless.rent(night + 1)]
+	_next_rule = Rules.pick(_rule)
+	text += "\nZasada na jutro: " + Rules.line(_next_rule)
+	text += "\n\n" + _review_text()
+	Sfx.play(overlay, "win")
+	overlay.show_summary("Koniec nocy %d" % night, text, "Do hurtowni", _open_shop)
 
-# Endless: zabrakło na czynsz.
-func _show_endless_over(text: String) -> void:
+# Zabrakło na czynsz: koniec gry.
+func _show_game_over(text: String) -> void:
 	var nights := night - 1
 	var new_record := SaveFile.save_record(nights)
-	SaveFile.erase(true)
+	SaveFile.erase()
 	text += "\n\nZabrakło %d zł na czynsz.\nOpłacone noce: %d\n%s" % [_rent - money, nights,
 		"NOWY REKORD!" if new_record else "Rekord: %d" % SaveFile.record()]
 	Sfx.play(overlay, "lose")
@@ -308,11 +265,8 @@ func _open_shop() -> void:
 	overlay.hide()
 	var shop := Shop.new()
 	shop.money = money
-	shop.rent = _rent
-	if endless:
-		shop.rent = Endless.rent(night + 1)
-		shop.rent_label = "Czynsz po następnej nocy"
-		shop.bandage_price = Endless.bandage_price(night)
+	shop.rent = Endless.rent(night + 1)
+	shop.bandage_price = Endless.bandage_price(night)
 	shop.owned = _upgrades
 	shop.ordered.connect(func(order: Dictionary, cost: int):
 		_new_order = order
@@ -322,12 +276,12 @@ func _open_shop() -> void:
 
 func _next_night() -> void:
 	save = _next_state()
-	SaveFile.write(endless, save)
+	SaveFile.write(save)
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 # Średnia ocena i kilka losowych komentarzy z tej nocy.
-func _review_text(shown: int) -> String:
+func _review_text() -> String:
 	if _reviews.is_empty():
 		return "Brak opinii."
 	var total := 0
@@ -336,94 +290,30 @@ func _review_text(shown: int) -> String:
 	var lines: Array[String] = ["Ocena lokalu: %.1f / 5" % (float(total) / _reviews.size())]
 	var picked := _reviews.duplicate()
 	picked.shuffle()
-	for review in picked.slice(0, shown):
+	for review in picked.slice(0, REVIEWS_SHOWN):
 		var stars: int = review["stars"]
 		lines.append("%d/5  %s: \"%s\"" % [stars, review["author"], review["text"]])
 	return "\n".join(lines)
 
-# --- Finał ---
-
-func _show_finale() -> void:
-	var paid := money >= RENT
-	var heading := ""
-	var text := ""
-	if paid and pimpek == "returned" and fines == 0 and rat_kebabs == 0:
-		heading = "ZŁOTY KEBAB"
-		text = "Czynsz opłacony, sanepid zachwycony, a Pimpek wrócił do domu.\n" \
-			+ "Pani od Pimpka okazała się właścicielką kamienicy.\n" \
-			+ "Od dziś czynsz wynosi zero. Pimpek wpada na surówkę."
-	elif paid and pimpek == "dead":
-		heading = "Król kebaba"
-		text = "Czynsz opłacony. Interes kwitnie.\n" \
-			+ "Tylko co noc ktoś stoi przed szybą ze zdjęciem szczura\n" \
-			+ "w czerwonej kokardce i patrzy prosto na ciebie."
-	elif paid and fines >= 2:
-		heading = "Na warunkowym"
-		text = "Czynsz opłacony, ale sanepid ma już twój numer.\n" \
-			+ "I klucz do zaplecza. I własny kubek."
-	elif paid:
-		heading = "Lokal uratowany"
-		text = "Czynsz opłacony! Właściciel kamienicy wziął pieniądze\n" \
-			+ "i kebaba na drogę. Nie pytał o mięso."
-	elif fines > 0:
-		heading = "Zamknięte przez sanepid"
-		text = "Zabrakło %d zł, a na drzwiach wisi plomba.\n" % (RENT - money) \
-			+ "Szczury organizują parapetówkę."
-	else:
-		heading = "Eksmisja"
-		text = "Zabrakło %d zł. Lokal przejmują nowi najemcy:\n" % (RENT - money) \
-			+ "rodzina szczurów. Płacą w terminie."
-	text += "\n\nKasa: %d zł / czynsz %d zł\nMandaty: %d\nKoniec gry. Dzięki za nocną zmianę!" % [
-		money, RENT, fines]
-	SaveFile.erase(false) # gra skończona
-	Sfx.play(overlay, "win" if paid else "lose")
-	overlay.show_finale(heading, text)
-
 # --- Szczury ---
 
-func _spawn_rat(variant: StringName):
+func _spawn_rat():
 	var rat = Rat.instantiate()
 	add_child(rat)
 	var areas := {}
 	for area in $rat_areas.get_children():
 		areas[StringName(area.name)] = _marker_positions(area)
 	rat.start(areas, $player)
-	rat.set_variant(variant)
-	if variant == &"pimpek":
-		rat.consumed.connect(_on_pimpek_consumed)
-		rat.catch_requested.connect(_on_catch_requested)
 	return rat
-
-# Pimpka łapie się do worka w minigrze na refleks.
-func _on_catch_requested(rat) -> void: # rat.gd
-	if $player.sack != &"":
-		hud.show_message("Worek jest zajęty.", 3.0)
-		return
-	$player.set_busy(true)
-	rat.frozen = true
-	var qte := Qte.new()
-	add_child(qte)
-	qte.done.connect(func(success: bool):
-		$player.set_busy(false)
-		rat.frozen = false
-		if success:
-			$player.set_sack(&"pimpek")
-			rat.queue_free()
-			Sfx.play($player, "squeak")
-		else:
-			rat.scare())
-	qte.start("Zagoń go do worka!", CATCH_KEYS, CATCH_KEY_TIME)
 
 # [R]: szczur z worka do ręki albo z ręki do worka.
 func _on_sack_used() -> void:
 	var player = $player
 	if player.held and player.held.is_in_group("rat") and player.sack == &"":
-		player.set_sack(player.held.variant)
-		# Bez discard(): schowany szczur nie jest stracony.
-		player.held.queue_free()
-		player.held = null
+		player.set_sack(&"szczur")
+		player.discard()
 	elif not player.held and player.sack != &"":
-		var rat = _spawn_rat(player.sack)
+		var rat = _spawn_rat()
 		player.set_sack(&"")
 		rat.grab(player)
 	else:
@@ -435,7 +325,7 @@ func _on_eat_pressed() -> void:
 	var player = $player
 	if not _holds_meat_kebab() or not _is_hurt():
 		return
-	if endless and _kebabs_eaten >= Endless.KEBAB_LIMIT:
+	if _kebabs_eaten >= Endless.KEBAB_LIMIT:
 		hud.show_message("Więcej kebabów dziś nie przełkniesz.", 3.0)
 		return
 	player.start_work("Jesz kebaba", EAT_TIME, func():
@@ -451,7 +341,7 @@ func _on_bandage_pressed() -> void:
 		return
 	if not _is_hurt():
 		return
-	if endless and _bandages_used >= Endless.BANDAGE_LIMIT:
+	if _bandages_used >= Endless.BANDAGE_LIMIT:
 		hud.show_message("Dość bandaży na tę noc.", 3.0)
 		return
 	player.start_work("Bandażujesz rany", BANDAGE_TIME, func():
@@ -483,7 +373,7 @@ func _show_inventory() -> void:
 	if $sewer.hp < Battle.MAX_HP:
 		lines.append("Zdrowie: %d/%d" % [$sewer.hp, Battle.MAX_HP])
 	if player.bandages > 0:
-		var used := " (dziś %d/%d)" % [_bandages_used, Endless.BANDAGE_LIMIT] if endless else ""
+		var used := " (dziś %d/%d)" % [_bandages_used, Endless.BANDAGE_LIMIT]
 		lines.append("Bandaże: %d%s%s" % [player.bandages, used,
 			"  [H] opatrz rany" if $sewer.hp < Battle.MAX_HP else ""])
 	if $sewer.hp < Battle.MAX_HP and _holds_meat_kebab():
@@ -493,32 +383,15 @@ func _show_inventory() -> void:
 	if player.big_carcasses > 0:
 		lines.append("Wielkie truchła: %d" % player.big_carcasses)
 	if player.sack != &"":
-		lines.append("W worku: %s  [R] wyjmij" % ("Pimpek" if player.sack == &"pimpek" else "żywy szczur"))
+		lines.append("W worku: żywy szczur  [R] wyjmij")
 	elif player.held and player.held.is_in_group("rat"):
 		lines.append("[R] schowaj szczura do worka")
 	hud.show_inventory("\n".join(lines))
-
-func _on_pimpek_consumed() -> void:
-	if pimpek != "free":
-		return
-	pimpek = "dead"
-	hud.show_message("To był Pimpek...", 4.0)
-
-func _on_pimpek_returned(_customer: Node) -> void:
-	pimpek = "returned"
-	_add_money(PIMPEK_REWARD)
-	hud.show_message("Pimpek wraca do domu! Nagroda: %d zł" % PIMPEK_REWARD, 5.0)
-	_refresh_poster()
 
 func _on_gold_found() -> void:
 	_gold_seen = true
 	_add_money(GOLD_BONUS)
 	hud.show_message("Złoty szczur miał złoty ząb! +%d zł" % GOLD_BONUS, 5.0)
-
-func _refresh_poster() -> void:
-	if pimpek == "returned":
-		$poster/Title.text = "PIMPEK\nW DOMU!"
-		$poster/Note.text = "dziękujemy\nkucharzowi"
 
 func _schedule_invasion() -> void:
 	var delay := randf_range(MIN_INVASION_DELAY, MAX_INVASION_DELAY) * _pace()
@@ -536,7 +409,7 @@ func _invade() -> void:
 	var route := _marker_positions($invasion_route)
 	if route[0].distance_to($player.global_position) <= SNEAK_MIN_DISTANCE:
 		return
-	var intruder = _spawn_rat(&"szczur")
+	var intruder = _spawn_rat()
 	intruder.global_position = route[0]
 	intruder.invade(route)
 	Sfx.play_at(intruder, "squeak")
@@ -569,7 +442,7 @@ func _update_queue() -> void:
 	var ahead := false
 	for customer in get_tree().get_nodes_in_group("customers"):
 		customer.queued = ahead
-		if not customer.kind in [&"owner", &"courier"] and customer.is_hungry():
+		if customer.is_hungry():
 			ahead = true
 
 # Klienci zauważają szczura na sali po chwili i wychodzą.
@@ -616,9 +489,9 @@ func _spawn_group() -> void:
 		_schedule_customers(RUSH_DELAY if _rush_left > 0
 			else randf_range(MIN_DELAY, MAX_DELAY) * _pace())
 
-# Mnożnik przerw: w Endless noc od nocy gęstsza.
+# Mnożnik przerw: noc od nocy gęstsza.
 func _pace() -> float:
-	return Endless.pace(night) if endless else 1.0
+	return Endless.pace(night)
 
 func _spawn_customer(place_in_group: int, crowd: bool) -> void:
 	var slot := _free_index($counter_slots, &"slot")
@@ -635,9 +508,7 @@ func _spawn_customer(place_in_group: int, crowd: bool) -> void:
 	add_child(customer)
 	customer.served.connect(_on_served)
 	customer.fined.connect(_on_fined)
-	customer.rat_served.connect(func(): rat_kebabs += 1)
 	customer.reviewed.connect(_on_reviewed)
-	customer.pimpek_returned.connect(_on_pimpek_returned)
 	# Druga osoba z pary idzie krok za pierwszą.
 	var street: Vector3 = $customer_route/street.global_position + Vector3(0, 0, -0.9 * place_in_group)
 	customer.talk_requested.connect($dialog_box.open)
@@ -652,8 +523,7 @@ func _spawn_customer(place_in_group: int, crowd: bool) -> void:
 	customer.rule = _rule
 	customer.start(type_id, character, gender, first_name, slot, street,
 		$customer_route/door.global_position, $counter_slots.get_child(slot).global_position)
-	if endless:
-		customer.patience *= Endless.patience(night)
+	customer.patience *= Endless.patience(night)
 	if customer.rule == &"napiwki":
 		customer.patience *= Rules.RUSHED_PATIENCE
 	Sfx.play_at($open_sign, "bell")
@@ -793,7 +663,6 @@ func _add_money(amount: int) -> void:
 	hud.show_payment(amount)
 
 func _on_fined() -> void:
-	fines += 1
 	_night_fines += 1
 	money -= FINE
 	hud.show_money(money, _rent)

@@ -5,7 +5,6 @@ extends Node3D
 
 signal message(text: String)
 signal gold_taken
-signal pimpek_killed
 signal loot_found(kind: StringName, amount: int) # &"coins" albo &"bandage"
 
 const B = preload("res://Scripts/build.gd")
@@ -35,7 +34,7 @@ const SQUEAK_MIN := 5.0
 const SQUEAK_MAX := 13.0
 const SHARP_DAMAGE := 1.35
 const SCRAWLS: Array[String] = ["NIE IDŹ\nDALEJ",
-	"SŁYSZYSZ?", "NIE KARM", "WRACAJ", "PIMPEK ♥"]
+	"SŁYSZYSZ?", "NIE KARM", "WRACAJ"]
 const MAX_GROUP := 3
 const RESPAWN_TIME := 40.0 # po tylu sekundach w pustym gnieździe są nowe szczury
 const FAT_CHANCE := 0.2
@@ -49,7 +48,6 @@ const KNIFE_FIGHT := Vector3(0.28, -0.12, -0.5)
 
 var occupied := false # gracz jest w kanałach
 var gold_chance := 0.0 # szansa na złotego szczura w nowej grupie (ustawia game.gd)
-var pimpek_free := false # Pimpek siedzi w którymś gnieździe (ustawia game.gd)
 var _player # player.gd
 var _battle := Battle.new()
 var _knife := Node3D.new()
@@ -91,13 +89,6 @@ func setup(player) -> void:
 		_add_find(cell)
 	for cell in spots.slice(NEST_COUNT + MAX_FINDS, NEST_COUNT + MAX_FINDS + EYES):
 		_add_eyes(cell)
-	if pimpek_free:
-		# Nie zajmuje gniazda ze złotym szczurem.
-		var nest: Dictionary = _nests.filter(
-			func(other): return not &"zloty" in other["rats"]).pick_random()
-		var rats: Array[StringName] = [&"pimpek"]
-		nest["rats"] = rats
-		_show_nest(nest)
 
 func heal(amount: int) -> void:
 	hp = mini(hp + amount, Battle.MAX_HP)
@@ -105,7 +96,7 @@ func heal(amount: int) -> void:
 func sharpen_knife() -> void:
 	_battle.damage_scale = SHARP_DAMAGE
 
-# Mnożniki zdrowia i ugryzień szczurów (tryb Endless).
+# Mnożniki zdrowia i ugryzień szczurów (rosną co noc).
 func set_difficulty(hp_scale: float, bite_scale: float) -> void:
 	_battle.rat_hp_scale = hp_scale
 	_battle.rat_bite_scale = bite_scale
@@ -238,8 +229,6 @@ func _show_nest(nest: Dictionary) -> void:
 	nest["spot"].collision_layer = 2 if rats else 0
 
 func _nest_prompt(_who, nest: Dictionary) -> String:
-	if &"pimpek" in nest["rats"]:
-		return "[E] Szczur z czerwoną kokardką\n(walka albo worek)"
 	if &"wielki" in nest["rats"]:
 		return "[E] Zaatakuj WIELKIEGO szczura"
 	return "[E] Zaatakuj (szczury: %d)" % nest["rats"].size()
@@ -267,8 +256,6 @@ func _on_killed(kind: StringName) -> void:
 	_add_loot(kind, 1)
 	if kind == &"zloty":
 		gold_taken.emit()
-	elif kind == &"pimpek":
-		pimpek_killed.emit()
 
 func _add_loot(kind: StringName, count: int) -> void:
 	if kind == &"wielki":
@@ -279,7 +266,7 @@ func _add_loot(kind: StringName, count: int) -> void:
 # Żywy szczur ląduje w worku gracza (złoty i tak oddaje ząb).
 func _on_bagged(kind: StringName) -> void:
 	_fighting["rats"].erase(kind)
-	_player.set_sack(&"pimpek" if kind == &"pimpek" else &"szczur")
+	_player.set_sack(&"szczur")
 	if kind == &"zloty":
 		gold_taken.emit()
 

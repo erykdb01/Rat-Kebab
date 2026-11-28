@@ -25,7 +25,7 @@ var _work_done := Callable()
 var bandages := 0
 var carcasses := 0 # truchła szczurów w torbie (z kanałów)
 var big_carcasses := 0 # truchła wielkich szczurów (więcej mięsa)
-var sack := &"" # żywy szczur w worku ("szczur" albo "pimpek"); pusty = wolny worek
+var sack := &"" # &"szczur" = żywy szczur w worku; pusty = wolny worek
 
 # Praca (nakładanie, zawijanie, jedzenie): bez ruchu, rozglądania i jakichkolwiek akcji
 # (mysz zostaje schwytana, działa tylko pauza). Pasek postępu rysuje HUD.
@@ -136,8 +136,6 @@ func hold(item: Area3D) -> void:
 	item.transform = Transform3D.IDENTITY
 
 func discard() -> void:
-	if held.has_method("consume"):
-		held.consume()
 	held.queue_free()
 	held = null
 

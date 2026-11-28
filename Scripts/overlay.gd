@@ -80,7 +80,7 @@ func _resume() -> void:
 
 func _restart() -> void:
 	if _new_game_on_restart:
-		Game.new_game(Game.endless)
+		Game.new_game()
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 

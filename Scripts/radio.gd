@@ -20,7 +20,6 @@ const STATIONS: Array = [
 const NEWS: Array[String] = [
 	"Sanepid rekrutuje. Wymagane\nwłasne sztuczne wąsy.",
 	"Ceny wołowiny w górę.\nEksperci: są alternatywy.",
-	"Właścicielka szczura:\n\"Pimpek reaguje na imię\".",
 	"Pogoda: noc. Potem dalej noc.",
 	"Smakosz roku: \"Liczy się\nświeżość\".",
 	"Pozdrowienia dla kucharza.\nWiemy, co robisz.",

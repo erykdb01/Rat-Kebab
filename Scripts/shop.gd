@@ -19,8 +19,7 @@ const ITEMS := {
 
 var money := 0 # ustawić przed dodaniem do sceny
 var rent := 0
-var rent_label := "Czynsz po ostatniej nocy"
-var bandage_price: int = ITEMS[&"bandage"]["price"] # w trybie Endless drożeje
+var bandage_price: int = ITEMS[&"bandage"]["price"] # drożeje co noc
 var owned: Array = [] # kupione już ulepszenia
 var _order := {}
 var _rows := {} # id -> [minus, liczba, plus]
@@ -112,8 +111,8 @@ func _refresh() -> void:
 		_rows[id][0].disabled = amount == 0
 		_rows[id][1].text = "masz" if bought else str(amount)
 		_rows[id][2].disabled = bought or amount >= limit or _price(id) > left
-	_total.text = "Kasa: %d zł · zamówienie: %d zł · zostaje: %d zł\n%s: %d zł" % [
-		money, _cost(), left, rent_label, rent]
+	_total.text = "Kasa: %d zł · zamówienie: %d zł · zostaje: %d zł\nCzynsz po następnej nocy: %d zł" % [
+		money, _cost(), left, rent]
 
 func _small_button(text: String) -> Button:
 	var button := Ui.button(text)

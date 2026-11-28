@@ -25,7 +25,6 @@
 		"pogadaj": ["Co słychać?", "Jak mija noc?", "Co nowego?"],
 		"wypros": ["Proszę opuścić lokal.", "Tam są drzwi. Dobranoc.", "Na dziś koniec obsługi. Proszę wyjść.",
 			"Pora wracać do domu.", "Tu się dzisiaj nie dogadamy. Do widzenia.", "Proszę zabrać swoje rzeczy i wyjść."],
-		"nie_widzialem": ["Przykro mi, Pimpka tu nie widziałem.", "Niestety, żadnego śladu po Pimpku."],
 		"koniec_przed": ["Chwileczkę.", "Zaraz wracam do rozmowy."],
 		"koniec_po": ["Robi się.", "Już się za to biorę.", "Kilka minut i gotowe."],
 		"kontrola": ["A ten notesik to po co?", "Co się tam notuje?"],
@@ -67,13 +66,6 @@
 					{"gracz": "Za rogiem, na stacji.", "klient": "Dzięki, po jedzeniu się przejdę.", "cierpliwosc": 8}
 				],
 				"wypros": {"gracz": "To nie szalet. Proszę wyjść.", "klient": "Jedno pytanie i od razu za drzwi?"}},
-			{"klient": "Ten szczur na plakacie przy drzwiach to wasza reklama?",
-				"odpowiedzi": [
-					{"gracz": "To zaginiony pupil z okolicy.", "klient": "Biedak. Obym go nie spotkał w tortilli.", "cierpliwosc": 5},
-					{"gracz": "Maskotka lokalu.", "klient": "Odważny wybór, jak na kuchnię.", "napiwek": 1},
-					{"gracz": "Proszę nie dociekać.", "klient": "To zabrzmiało gorzej niż plakat.", "cierpliwosc": -8}
-				],
-				"wypros": {"gracz": "Jak plakat przeszkadza, to do widzenia.", "klient": "Plakat nie. Obsługa trochę tak."}},
 			"Dobry wieczór. Ale ziąb na dworze."
 		],
 
@@ -790,75 +782,6 @@
 						{"gracz": "Może sama surówka?", "klient": "Nie obrażaj mnie.", "cierpliwosc": -8}
 					],
 					"wypros": {"gracz": "Zalecenie od kuchni: wyjść.", "klient": "Druga diagnoza mi się nie podoba."}}
-			]
-		},
-
-		"wlascicielka": {
-			"typ": "wlasciciel", "plec": "k", "tytul": "Pani od Pimpka",
-			"ostrzezenie": ["Proszę mnie nie denerwować, i tak ledwo się trzymam."],
-			"zdenerwowany": ["Nie mam na to siły. Sama go znajdę!"],
-			"opinia_zdenerwowany": ["Zamiast pomóc, tylko mnie zdenerwowali."],
-			"gracz": {
-				"imie": ["Jak się pani nazywa?"],
-				"pogadaj": ["Jak się pani trzyma?", "Są jakieś wieści?"],
-				"wypros": ["Proszę szukać gdzie indziej. Do widzenia.", "Muszę panią poprosić o wyjście."]
-			},
-			"powitania": [
-				{"klient": "Przepraszam, czy pojawił się tu mój Pimpek?",
-					"odpowiedzi": [
-						{"gracz": "Poszukam go.", "klient": "Dziękuję! Zaczekam tutaj.", "cierpliwosc": 20},
-						{"gracz": "Jak on wygląda?", "klient": "Jasnoszary, różowy ogonek i czerwona kokardka.", "cierpliwosc": 10},
-						{"gracz": "Nic o nim nie wiem.", "klient": "Proszę się rozejrzeć, błagam.", "cierpliwosc": -3}
-					],
-					"wypros": {"gracz": "To nie biuro rzeczy znalezionych. Do widzenia.", "klient": "Nawet pan nie pomoże..."}},
-				{"klient": "Dobry wieczór. To ja powiesiłam plakat przy drzwiach.",
-					"odpowiedzi": [
-						{"gracz": "Zajrzę do kanałów.", "klient": "Oby tam był. Zawsze go ciągnęło pod ziemię.", "cierpliwosc": 20},
-						{"gracz": "Czy nagroda jest aktualna?", "klient": "Sześćdziesiąt złotych, jak obiecałam.", "cierpliwosc": 5},
-						{"gracz": "Plakat wisi krzywo.", "klient": "Serce mi pęka, a pan o plakacie.", "cierpliwosc": -10}
-					],
-					"wypros": {"gracz": "Plakat może zostać, ale pani proszę wyjść.", "klient": "Bez serca człowiek."}}
-			],
-			"czekam": ["Znalazł go pan?", "I co z Pimpkiem?", "Ma pan jakieś wieści?"],
-			"imie": ["{imie}. A on nazywa się Pimpek.", "{imie}. Numer telefonu jest na plakacie."],
-			"po_zamowieniu": ["Usiądę i poczekam."],
-			"zawolany": ["Znalazł się Pimpek?!", "Idę! Ma go pan?"],
-			"juz_stoje": ["Czekam tu przecież, cała w nerwach."],
-			"ponaglenia": ["Pimpuś! Cip, cip...", "Tak się martwię...", "On nie lubi być sam w nocy."],
-			"dosc_gadania": ["Nie mam już głowy do rozmów.", "Proszę lepiej poszukać."],
-			"pimpek_oddany": ["PIMPUŚ! Moje słoneczko! Proszę, to dla pana.", "To on! Jest pan aniołem. Oto nagroda."],
-			"nie_pimpek": ["To nie Pimpek! Pimpek ma kokardkę!", "Nie, to jakiś obcy szczur."],
-			"nie_glodna": ["Nie jestem głodna. Szukam Pimpka!", "Nie przełknę ani kęsa, dopóki go nie ma."],
-			"pimpek_w_kebabie": ["CZY TO... PIMPEK?!"],
-			"nie_widziano": ["Pójdę szukać dalej...", "Gdyby się pojawił, proszę dzwonić."],
-			"rezygnacja": ["Sprawdzę jeszcze przy przystanku."],
-			"wyproszony": ["Jak można tak potraktować człowieka..."],
-			"opinie_super": ["Oddali mi Pimpka. Najlepszy lokal w mieście."],
-			"opinia_szczur": ["W kebabie był ogonek. Znajomy ogonek."],
-			"opinia_rezygnacja": ["Nikt tu nie widział Pimpka. Podejrzane."],
-			"opinia_wyproszony": ["Pytam o Pimpka, a mnie wyrzucają."],
-			"rozmowy": [
-				{"klient": "Źle. On jest taki ufny, pójdzie za każdym, kto ma jedzenie.",
-					"odpowiedzi": [
-						{"gracz": "Będę miał oczy otwarte.", "klient": "Dziękuję. Dobry z pana człowiek.", "cierpliwosc": 30},
-						{"gracz": "Do mnie też by przyszedł.", "klient": "Oby! Czemu pan się tak uśmiecha?", "cierpliwosc": 5},
-						{"gracz": "To tylko szczur.", "klient": "TYLKO?!", "cierpliwosc": -30}
-					],
-					"wypros": {"gracz": "Proszę iść go szukać.", "klient": "Sama sobie poradzę. Dobranoc."}},
-				{"klient": "Od trzech nocy chodzę po osiedlu z latarką.",
-					"odpowiedzi": [
-						{"gracz": "Proszę trochę odpocząć.", "klient": "Odpocznę, jak wróci.", "cierpliwosc": 15},
-						{"gracz": "Podziwiam wytrwałość.", "klient": "Dla rodziny wszystko.", "cierpliwosc": 20},
-						{"gracz": "Może czas na chomika?", "klient": "Jak pan śmie!", "cierpliwosc": -25}
-					],
-					"wypros": {"gracz": "To proszę nie przerywać obchodu.", "klient": "Ma pan rację, tu tracę czas."}},
-				{"klient": "On przychodzi na imię i na szelest woreczka z płatkami.",
-					"odpowiedzi": [
-						{"gracz": "Spróbuję go zawołać.", "klient": "Tylko łagodnie. Nie znosi krzyków.", "cierpliwosc": 20},
-						{"gracz": "Płatków nie mam.", "klient": "Może być kawałek tortilli.", "cierpliwosc": 8},
-						{"gracz": "Na tłuszcz też przyjdzie.", "klient": "Proszę go tym nie karmić!", "cierpliwosc": -10}
-					],
-					"wypros": {"gracz": "Proszę poszeleścić na zewnątrz.", "klient": "Dobrze. On przynajmniej słucha."}}
 			]
 		}
 	}

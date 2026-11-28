@@ -134,24 +134,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 custom_minimum_size = Vector2(300, 0)
-text = "Nowa gra: fabuła"
-alignment = 0
-
-[node name="ContinueEndless" type="Button" parent="Box"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_horizontal = 0
-custom_minimum_size = Vector2(300, 0)
-text = "Kontynuuj Endless"
-alignment = 0
-
-[node name="Endless" type="Button" parent="Box"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 0
-custom_minimum_size = Vector2(300, 0)
-text = "Nowa gra: Endless"
+text = "Nowa gra"
 alignment = 0
 
 [node name="Controls" type="Button" parent="Box"]

@@ -108,13 +108,11 @@ func _show_main() -> void:
 	if customer.can_take_order():
 		var key := "powtorz" if customer.ordered else "zamowienie"
 		list.append(_option(key, _ask_order))
-	# O imię pyta się dopiero po zamówieniu (pani od Pimpka nie zamawia, więc od razu).
-	if customer.ordered or customer.kind == &"owner":
+	# O imię pyta się dopiero po zamówieniu.
+	if customer.ordered:
 		var name_key := "imie_znowu" if customer.name_known else "imie"
 		list.append(_option(name_key, _ask_name))
 	list.append(_option("pogadaj", _chat))
-	if customer.kind == &"owner" and customer.state == customer.State.WAITING:
-		list.append(_option("nie_widzialem", func(): customer.dismiss()))
 	list.append(_throw_out_option({}))
 	var end_key := "koniec_po" if customer.ordered else "koniec_przed"
 	list.append(_option(end_key, close))

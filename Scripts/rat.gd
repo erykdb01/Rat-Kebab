@@ -2,9 +2,6 @@ extends Area3D
 # Szczur: żyje przy śmietniku, czasem zakrada się na salę. Ucieka przed graczem
 # i daje się złapać w przerwach. Wypuszczony zostaje tam, gdzie wylądował.
 
-signal consumed # zmielony, wyrzucony, zawinięty...
-signal catch_requested(rat: Node) # Pimpka trzeba złapać w minigrze (game.gd)
-
 enum State { WANDER, FLEE, HELD, TRAVEL }
 
 const Sfx = preload("res://Scripts/sfx.gd")
@@ -31,15 +28,15 @@ const BOUNDS := {
 var state := State.WANDER
 var zone := &"yard" # pusta w ręce i w drodze
 var notice_left := 0.0
-var variant := &"szczur"
-var frozen := false # stoi, gdy trwa łapanie
 var _areas := {} # strefa -> punkty, po których szczur biega
 var _path: Array[Vector3] = []
 var _destination := &"" # strefa po dojściu; pusta = szczur znika
 var _player: Node3D
 var _target := Vector3.ZERO
 var _pause := 1.0
-var _frames: Array[Texture2D] = []
+var _frames: Array[Texture2D] = [
+	preload("res://Textures/szczury/szczur_0.png"),
+	preload("res://Textures/szczury/szczur_1.png")]
 var _anim_time := 0.0
 
 @onready var sprite: Sprite3D = $Sprite3D
@@ -50,20 +47,6 @@ func start(areas: Dictionary, player: Node3D) -> void:
 	_player = player
 	global_position = _areas[zone].pick_random()
 	_target = global_position
-
-# &"szczur" albo &"pimpek". Wywołać po dodaniu do sceny.
-func set_variant(new_variant: StringName) -> void:
-	variant = new_variant
-	_frames = [
-		load("res://Textures/szczury/%s_0.png" % variant),
-		load("res://Textures/szczury/%s_1.png" % variant)]
-	sprite.texture = _frames[0]
-	if variant != &"szczur":
-		add_to_group(variant)
-
-# Gracz pozbywa się szczura na dobre (przed usunięciem węzła).
-func consume() -> void:
-	consumed.emit()
 
 # Idzie podaną trasą na salę.
 func invade(path: Array[Vector3]) -> void:
@@ -78,9 +61,6 @@ func _process(delta: float) -> void:
 	$Shadow.visible = state != State.HELD
 	if state == State.HELD:
 		_animate(delta * 0.5) # wierzga w ręce
-		return
-	if frozen:
-		_animate(delta)
 		return
 	if state == State.TRAVEL or not global_position.is_equal_approx(_target):
 		_animate(delta)
@@ -108,21 +88,11 @@ func _process(delta: float) -> void:
 func get_prompt(player) -> String:
 	if player.held:
 		return "Masz zajęte ręce"
-	if is_in_group("pimpek"):
-		return "[E] Złap do worka (ma czerwoną kokardkę)"
 	return "[E] Złap szczura"
 
 func interact(player) -> void:
-	if player.held:
-		return
-	if is_in_group("pimpek"):
-		catch_requested.emit(self)
-	else:
+	if not player.held:
 		grab(player)
-
-# Nieudane łapanie: ucieka.
-func scare() -> void:
-	_flee()
 
 # Szczur trafia do ręki gracza.
 func grab(player) -> void:
@@ -149,8 +119,6 @@ func release(point: Vector3) -> void:
 	_flee()
 
 func _animate(delta: float) -> void:
-	if _frames.is_empty():
-		return
 	_anim_time += delta
 	sprite.texture = _frames[int(_anim_time / FRAME_TIME) % 2]
 

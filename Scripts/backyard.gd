@@ -39,7 +39,6 @@ func _walls() -> void:
 	B.on_wall(self, "tluszcz", Vector3(-6.92, 1.0, 11.6), Vector2(1.2, 1.1), 90)
 	B.on_wall(self, "grzyb", Vector3(-1.28, 0.4, 6.0), Vector2(1.2, 0.9), -90)
 	B.label(self, Vector3(-1.28, 1.7, 11.2), "SZCZUROM\nWSTĘP WZBRONIONY", 48, Color(0.9, 0.85, 0.7), -90)
-	B.label(self, Vector3(-6.92, 1.75, 7.9), "PIMPEK TU BYŁ", 40, Color(0.75, 0.2, 0.25), 90, 0.0025).rotation_degrees.z = 6
 	# lampa na ścianie
 	B.box(self, Vector3(-6.86, 2.45, 7.0), Vector3(0.16, 0.14, 0.3), B.mat("metal_ciemny"))
 	B.box(self, Vector3(-6.76, 2.4, 7.0), Vector3(0.05, 0.08, 0.2), B.glow(Color(1, 0.82, 0.45)))
