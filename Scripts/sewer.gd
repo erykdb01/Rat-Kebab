@@ -11,6 +11,7 @@ const B = preload("res://Scripts/build.gd")
 const Battle = preload("res://Scripts/battle.gd")
 const Hotspot = preload("res://Scripts/hotspot.gd")
 const Sfx = preload("res://Scripts/sfx.gd")
+const Fade = preload("res://Scripts/fade.gd")
 const MANHOLE := Vector3(-5.0, 0, 11.2) # w altanie, przed kontenerem
 const YARD_SPOT := Vector3(-4.6, 0.05, 10.2) # tu stajesz po wyjściu
 const ENTRY := Vector3(0, 0.05, 1.7)
@@ -39,6 +40,8 @@ const MAX_GROUP := 3
 const RESPAWN_TIME := 40.0 # po tylu sekundach w pustym gnieździe są nowe szczury
 const FAT_CHANCE := 0.2
 const BIG_CHANCE := 0.12 # zamiast grupy w gnieździe siedzi jeden wielki szczur
+const LATE_GROUP := 2 # najwięcej tłustych w gnieździe zapełnionym ponownie
+const LATE_BIG_CHANCE := 0.35 # i częściej siedzi tam wielki
 const DEFEAT_HP := 3 # tyle zdrowia zostaje po pogryzieniu przez szczury
 const FRAME_TIME := 0.25
 const FIGHT_DISTANCE := 2.4 # tyle przed gniazdem staje gracz na czas walki
@@ -118,7 +121,7 @@ func _process(delta: float) -> void:
 		if nest["rats"].is_empty():
 			nest["wait"] -= delta
 			if nest["wait"] <= 0.0:
-				_fill(nest)
+				_fill(nest, true)
 
 # Klimat: mrugająca lampa, piski z ciemności i oczy, które znikają, gdy podejdziesz.
 func _haunt(delta: float) -> void:
@@ -144,8 +147,17 @@ func _enter_prompt(player) -> String:
 	return "[E] Zejdź do kanałów"
 
 func _enter(player) -> void:
-	if player.held:
-		return
+	if not player.held:
+		_transition(_descend.bind(player))
+
+# Zmiana miejsca "po ciemku": na czas ściemniania gracz stoi.
+func _transition(action: Callable) -> void:
+	_player.busy = true
+	Fade.through(self, func():
+		_player.busy = false
+		action.call())
+
+func _descend(player) -> void:
 	occupied = true
 	_tunnel.visible = true
 	_trip_loot.clear()
@@ -186,11 +198,12 @@ func _add_nest(cell: Vector2i) -> void:
 	_nests.append(nest)
 	_fill(nest)
 
-func _fill(nest: Dictionary) -> void:
+# "late": gniazdo zapełnia się ponownie. Małych szczurów już wtedy nie ma, tylko tłuste i wielkie.
+func _fill(nest: Dictionary, late := false) -> void:
 	var rats: Array[StringName] = []
-	for i in randi_range(1, MAX_GROUP):
-		rats.append(&"tlusty" if randf() < FAT_CHANCE else &"zwykly")
-	if randf() < BIG_CHANCE:
+	for i in randi_range(1, LATE_GROUP if late else MAX_GROUP):
+		rats.append(&"tlusty" if late or randf() < FAT_CHANCE else &"zwykly")
+	if randf() < (LATE_BIG_CHANCE if late else BIG_CHANCE):
 		rats = [&"wielki"]
 	elif randf() < gold_chance:
 		gold_chance = 0.0
@@ -236,6 +249,11 @@ func _nest_prompt(_who, nest: Dictionary) -> String:
 func _fight(_who, nest: Dictionary) -> void:
 	_fighting = nest
 	_player.set_busy(true)
+	Fade.through(self, _begin_fight.bind(nest), 0.2)
+
+func _begin_fight(nest: Dictionary) -> void:
+	if not is_same(_fighting, nest): # w trakcie ściemniania skończyła się noc
+		return
 	_battle.bag_free = _player.sack == &""
 	# Gracz staje przodem do gniazda; walczący szczur pojawia się nad nim (battle.gd).
 	var spot: Vector3 = nest["spot"].global_position
@@ -285,7 +303,7 @@ func _on_finished(result: StringName) -> void:
 		var lost := ceili(_trip_loot.size() / 2.0)
 		for kind in _trip_loot.slice(0, lost):
 			_add_loot(kind, -1)
-		_leave()
+		_transition(_leave)
 		message.emit("Szczury cię pogoniły! Zgubione truchła: %d" % lost)
 
 # --- Budowa ---
@@ -530,7 +548,7 @@ func _ladder_prompt(_who) -> String:
 	return "[E] Wyjdź na górę"
 
 func _climb_out(_who) -> void:
-	_leave()
+	_transition(_leave)
 
 # Low-poly ręka z nożem w prawym dolnym rogu widoku. Kolory są płaskie (bez cieniowania),
 # bo latarka tuż przy kamerze prześwietlałaby bryły; ściany mają ciemniejsze odcienie.

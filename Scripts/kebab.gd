@@ -1,14 +1,20 @@
 extends "res://Scripts/item.gd"
-# Gotowy kebab. "contents" to warstwy od dołu (bez pierwszej tortilli).
+# Gotowy kebab. "size" to rozmiar tortilli, "contents" to warstwy w niej od dołu.
 
 const NAMES := {
 	&"meat": "mięso", &"salad": "surówka", &"sauce": "sos",
-	&"tortilla": "tortilla", &"rat": "SZCZUR", &"real_meat": "PRAWDZIWE mięso",
+	&"rat": "SZCZUR", &"real_meat": "PRAWDZIWE mięso",
 }
+# Rozmiar (nazwa tortilli) -> przymiotnik i skala modelu.
+const SIZES := {&"tortilla_s": "mały", &"tortilla_m": "średni", &"tortilla_l": "duży"}
+const SCALES := {&"tortilla_s": 0.78, &"tortilla_m": 1.0, &"tortilla_l": 1.22} # placek na desce
+# Zwinięty kebab różni się mocniej, żeby rozmiar było widać w ręce.
+const WRAP_SCALES := {&"tortilla_s": 0.68, &"tortilla_m": 1.0, &"tortilla_l": 1.42}
 const REAL_MEAT = preload("res://Materials/real_meat.tres")
 const FILLING_Y := 0.19
 const LAYER_STEP := 0.018
 
+var size := &"tortilla_m"
 var contents: Array[StringName] = []
 
 static func describe(ingredients: Array[StringName], separator := ", ") -> String:
@@ -26,12 +32,9 @@ static func paint_real(node: Node) -> void:
 		mesh.material_override = REAL_MEAT
 
 # Wywołać raz, po dodaniu do sceny.
-func setup(ingredients: Array[StringName]) -> void:
+func setup(new_size: StringName, ingredients: Array[StringName]) -> void:
+	size = new_size
 	contents = ingredients
-	# Każda dodatkowa tortilla pogrubia zawijkę.
-	var width := 1.0 + 0.08 * contents.count(&"tortilla")
-	$wrap.scale = Vector3(width, 1.0, width)
-	$sauce.scale = Vector3(width, 1.0, width)
 	$sauce.visible = &"sauce" in contents
 
 	# $meat, $salad i $rat to ukryte wzory, kopiowane w kolejności składników.
@@ -40,7 +43,7 @@ func setup(ingredients: Array[StringName]) -> void:
 	var height := FILLING_Y
 	for i in contents.size():
 		var id := contents[i]
-		if id == &"sauce" or id == &"tortilla":
+		if id == &"sauce":
 			continue
 		var real := id == &"real_meat"
 		var layer: Node3D = get_node(NodePath(&"meat" if real else id)).duplicate()
@@ -52,4 +55,9 @@ func setup(ingredients: Array[StringName]) -> void:
 		add_child(layer)
 		height += LAYER_STEP
 
-	item_name = "Kebab (%s)" % (describe(contents) if contents else "pusty")
+	# Skala na dzieciach: sam węzeł dostaje czystą transformację, gdy trafia do ręki.
+	for part in get_children():
+		part.position *= WRAP_SCALES[size]
+		part.scale *= WRAP_SCALES[size]
+
+	item_name = "Kebab %s (%s)" % [SIZES[size], describe(contents) if contents else "pusty"]

@@ -14,6 +14,8 @@ const Shop = preload("res://Scripts/shop.gd")
 const SaveFile = preload("res://Scripts/save_file.gd")
 const Endless = preload("res://Scripts/endless.gd")
 const Rules = preload("res://Scripts/rules.gd")
+const Rating = preload("res://Scripts/rating.gd")
+const Fade = preload("res://Scripts/fade.gd")
 const EAT_TIME := 3.0
 const KEBAB_HEAL := 5 # zdrowie za zjedzenie kebaba z dowolnym mięsem
 const BANDAGE_TIME := 2.5
@@ -73,6 +75,7 @@ var _earned := 0
 var _rats_ground := 0
 var _night_fines := 0
 var _reviews: Array[Dictionary] = []
+var _ratings: Array = [] # ostatnie oceny w gwiazdkach (rating.gd); przechodzą między nocami
 var _used_names: Array = []
 var _used_characters: Array = []
 var _upgrades: Array = [] # kupione i dostarczone: &"knife", &"grinder"
@@ -101,7 +104,9 @@ func _ready() -> void:
 	$notebook.dialog = $dialog_box
 	$notebook.shouted.connect(_on_shout)
 	hud.show_money(money, _rent)
+	hud.show_rating(Rating.average(_ratings))
 	_show_prep_clock()
+	Fade.from_black(self)
 	$grinder.meat_ground.connect($prep_station/source_meat.refill)
 	$grinder.meat_ground.connect(func(portions): _rats_ground += portions)
 	$player.sack_used.connect(_on_sack_used)
@@ -149,6 +154,9 @@ func _load_state() -> void:
 	money = save.get("money", 0)
 	_gold_seen = save.get("gold_seen", false)
 	_rule = save.get("rule", &"")
+	if not Rules.ALL.has(_rule): # starsze zapisy znały też inne zasady
+		_rule = &""
+	_ratings = save.get("ratings", Rating.fresh()).duplicate()
 	_rent = Endless.rent(night)
 	if save.has("meat"):
 		$prep_station/source_meat.set_stock(save["meat"])
@@ -165,13 +173,15 @@ func _next_state() -> Dictionary:
 		"carcasses": $player.carcasses, "rule": _next_rule,
 		"sack": $player.sack, "big_carcasses": $player.big_carcasses,
 		"bandages": $player.bandages, "real_meat": $prep_station/source_realmeat.stock,
-		"upgrades": _upgrades, "order": _new_order,
+		"upgrades": _upgrades, "order": _new_order, "ratings": _ratings,
 	}
 
 # --- Noc ---
 
 func _build_queue() -> void:
 	_queue.assign(Endless.customers(night))
+	# Słaba ocena to mniej gości.
+	Rating.resize_queue(_queue, Rating.average(_ratings))
 	_queue.shuffle()
 	# Na początek zawsze ktoś zwyczajny.
 	for i in _queue.size():
@@ -248,7 +258,8 @@ func _end_night() -> void:
 	text += "\nZasada na jutro: " + Rules.line(_next_rule)
 	text += "\n\n" + _review_text()
 	Sfx.play(overlay, "win")
-	overlay.show_summary("Koniec nocy %d" % night, text, "Do hurtowni", _open_shop)
+	overlay.show_summary("Koniec nocy %d" % night, text, "Do hurtowni",
+		func(): Fade.through(self, _open_shop))
 
 # Zabrakło na czynsz: koniec gry.
 func _show_game_over(text: String) -> void:
@@ -271,7 +282,7 @@ func _open_shop() -> void:
 	shop.ordered.connect(func(order: Dictionary, cost: int):
 		_new_order = order
 		money -= cost
-		_next_night())
+		Fade.through(self, _next_night))
 	add_child(shop)
 
 func _next_night() -> void:
@@ -280,14 +291,16 @@ func _next_night() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
-# Średnia ocena i kilka losowych komentarzy z tej nocy.
+# Ocena lokalu i kilka losowych komentarzy z tej nocy.
 func _review_text() -> String:
+	var lines: Array[String] = ["Ocena lokalu: %.1f / 5" % Rating.average(_ratings)]
 	if _reviews.is_empty():
-		return "Brak opinii."
+		lines.append("Tej nocy bez opinii.")
+		return "\n".join(lines)
 	var total := 0
 	for review in _reviews:
 		total += review["stars"]
-	var lines: Array[String] = ["Ocena lokalu: %.1f / 5" % (float(total) / _reviews.size())]
+	lines[0] += " (ta noc: %.1f)" % (float(total) / _reviews.size())
 	var picked := _reviews.duplicate()
 	picked.shuffle()
 	for review in picked.slice(0, REVIEWS_SHOWN):
@@ -487,7 +500,8 @@ func _spawn_group() -> void:
 		_spawn_customer(i, crowd)
 	if not _queue.is_empty():
 		_schedule_customers(RUSH_DELAY if _rush_left > 0
-			else randf_range(MIN_DELAY, MAX_DELAY) * _pace())
+			else randf_range(MIN_DELAY, MAX_DELAY) * _pace()
+				* Rating.delay_factor(Rating.average(_ratings)))
 
 # Mnożnik przerw: noc od nocy gęstsza.
 func _pace() -> float:
@@ -672,6 +686,8 @@ func _on_fined() -> void:
 
 func _on_reviewed(stars: int, text: String, author: String) -> void:
 	_reviews.append({"stars": stars, "text": text, "author": author})
+	Rating.add(_ratings, stars)
+	hud.show_rating(Rating.average(_ratings))
 
 # Pierwszy marker, którego numeru nie zajmuje żaden klient (-1 = brak).
 func _free_index(markers: Node, property: StringName) -> int:

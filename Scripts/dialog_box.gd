@@ -1,11 +1,12 @@
 extends CanvasLayer
 # Twoje odpowiedzi w rozmowie (mysz albo klawisze 1-7), przyczepione obok klienta.
-# Kwestie klienta są nad jego głową; tu ten sam styl tekstu na szarym gradiencie.
+# Kwestie klienta są nad jego głową; tu ten sam styl tekstu na brązowym gradiencie.
 
 signal closed(customer: Node)
 
 const Dialogs = preload("res://Scripts/dialogs.gd")
 const Speech = preload("res://Scripts/speech.gd")
+const Fade = preload("res://Scripts/fade.gd")
 const HEAD_HEIGHT := 1.65 # tu patrzy gracz podczas rozmowy
 const HOVER_COLOR := Color(1, 0.72, 0.3)
 const GAP := 14.0 # odstęp od zdjęcia klienta
@@ -27,6 +28,7 @@ func open(target: Node) -> void:
 	customer = target
 	customer.talking = true
 	show()
+	Fade.pop(panel)
 	player.set_busy(true)
 	player.look_toward(customer.global_position + Vector3(0, HEAD_HEIGHT, 0))
 	var greeting: Dictionary = customer.greet()

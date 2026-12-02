@@ -3,6 +3,8 @@ extends CanvasLayer
 
 const Game = preload("res://Scripts/game.gd")
 const Settings = preload("res://Scripts/settings.gd")
+const Ui = preload("res://Scripts/pixel_ui.gd")
+const Fade = preload("res://Scripts/fade.gd")
 const MENU_SCENE := "res://Scenes/menu.tscn"
 
 var _summary := false
@@ -16,8 +18,13 @@ var _settings := Settings.new()
 
 func _ready() -> void:
 	hide()
+	%Plate.theme = Ui.theme()
+	%Plate.add_theme_stylebox_override("panel", Ui.plate(Ui.PLATE_BORDER, 8.0))
 	resume_button.pressed.connect(_resume)
-	%Next.pressed.connect(func(): _next_action.call())
+	# Bez fokusu Enter w trakcie przejścia nie naciśnie przycisku drugi raz.
+	%Next.pressed.connect(func():
+		%Next.release_focus()
+		_next_action.call())
 	%Next.hide()
 	%Restart.pressed.connect(_restart)
 	%Menu.pressed.connect(_to_menu)
@@ -70,6 +77,7 @@ func _open(heading: String, text: String) -> void:
 	details.text = text
 	details.visible = not text.is_empty()
 	show()
+	Fade.pop($Center)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -85,5 +93,6 @@ func _restart() -> void:
 	get_tree().reload_current_scene()
 
 func _to_menu() -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file(MENU_SCENE)
+	Fade.through(self, func():
+		get_tree().paused = false
+		get_tree().change_scene_to_file(MENU_SCENE))

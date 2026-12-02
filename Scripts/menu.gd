@@ -5,6 +5,7 @@ const Game = preload("res://Scripts/game.gd")
 const Sfx = preload("res://Scripts/sfx.gd")
 const Settings = preload("res://Scripts/settings.gd")
 const SaveFile = preload("res://Scripts/save_file.gd")
+const Fade = preload("res://Scripts/fade.gd")
 const GAME_SCENE := "res://Scenes/game.tscn"
 const RAT_SIZE := Vector2(144, 78)
 const FRAME_TIME := 0.12
@@ -40,6 +41,7 @@ func _ready() -> void:
 		%Play.grab_focus()
 	Sfx.make_loop($radio, "radio")
 	$radio.play()
+	Fade.from_black(self)
 	_add_rat("szczur", -200.0, 130.0)
 	_add_rat("szczur", -700.0, 95.0)
 	_add_rat("szczur", 1900.0, -160.0)
@@ -99,7 +101,11 @@ func _show_continue() -> void:
 
 func _continue() -> void:
 	Game.continue_game()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	_enter_game()
+
+func _enter_game() -> void:
+	get_viewport().gui_release_focus() # Enter nie uruchomi gry drugi raz
+	Fade.through(self, get_tree().change_scene_to_file.bind(GAME_SCENE))
 
 # Nowa gra kasuje zapis, więc wtedy trzeba kliknąć drugi raz.
 func _new_game() -> void:
@@ -108,4 +114,4 @@ func _new_game() -> void:
 		%Play.text = "Na pewno? Skasuje zapis"
 		return
 	Game.new_game()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	_enter_game()

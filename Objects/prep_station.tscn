@@ -25,6 +25,22 @@ height = 0.012
 radial_segments = 10
 rings = 0
 
+[sub_resource type="CylinderMesh" id="mesh_flat_s"]
+material = ExtResource("4_mtortilla")
+top_radius = 0.115
+bottom_radius = 0.115
+height = 0.012
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="mesh_flat_m"]
+material = ExtResource("4_mtortilla")
+top_radius = 0.153
+bottom_radius = 0.153
+height = 0.012
+radial_segments = 10
+rings = 0
+
 [sub_resource type="BoxMesh" id="mesh_fill_meat"]
 material = ExtResource("5_mmeat")
 size = Vector3(0.54, 0.08, 0.36)
@@ -81,41 +97,107 @@ texture = ExtResource("11_rat")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 shape = SubResource("shape_board")
 
-[node name="source_tortilla" type="Area3D" parent="."]
+[node name="source_tortilla_s" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -2.07)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
 script = ExtResource("2_source")
-ingredient = &"tortilla"
+ingredient = &"tortilla_s"
 board_path = NodePath("../board")
 
-[node name="t0" type="MeshInstance3D" parent="source_tortilla"]
+[node name="t0" type="MeshInstance3D" parent="source_tortilla_s"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("mesh_flat_s")
+
+[node name="t1" type="MeshInstance3D" parent="source_tortilla_s"]
+transform = Transform3D(0.955, 0, 0.296, 0, 1, 0, -0.296, 0, 0.955, 0.008, 0.055, -0.004)
+mesh = SubResource("mesh_flat_s")
+
+[node name="t2" type="MeshInstance3D" parent="source_tortilla_s"]
+transform = Transform3D(0.825, 0, -0.565, 0, 1, 0, 0.565, 0, 0.825, -0.007, 0.08, 0.005)
+mesh = SubResource("mesh_flat_s")
+
+[node name="t3" type="MeshInstance3D" parent="source_tortilla_s"]
+transform = Transform3D(0.995, 0, -0.1, 0, 1, 0, 0.1, 0, 0.995, 0.006, 0.105, 0.003)
+mesh = SubResource("mesh_flat_s")
+
+[node name="t4" type="MeshInstance3D" parent="source_tortilla_s"]
+transform = Transform3D(0.878, 0, 0.479, 0, 1, 0, -0.479, 0, 0.878, -0.003, 0.13, -0.006)
+mesh = SubResource("mesh_flat_s")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="source_tortilla_s"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("shape_well")
+
+[node name="source_tortilla_m" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.59)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_source")
+ingredient = &"tortilla_m"
+board_path = NodePath("../board")
+
+[node name="t0" type="MeshInstance3D" parent="source_tortilla_m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("mesh_flat_m")
+
+[node name="t1" type="MeshInstance3D" parent="source_tortilla_m"]
+transform = Transform3D(0.955, 0, 0.296, 0, 1, 0, -0.296, 0, 0.955, 0.008, 0.055, -0.004)
+mesh = SubResource("mesh_flat_m")
+
+[node name="t2" type="MeshInstance3D" parent="source_tortilla_m"]
+transform = Transform3D(0.825, 0, -0.565, 0, 1, 0, 0.565, 0, 0.825, -0.007, 0.08, 0.005)
+mesh = SubResource("mesh_flat_m")
+
+[node name="t3" type="MeshInstance3D" parent="source_tortilla_m"]
+transform = Transform3D(0.995, 0, -0.1, 0, 1, 0, 0.1, 0, 0.995, 0.006, 0.105, 0.003)
+mesh = SubResource("mesh_flat_m")
+
+[node name="t4" type="MeshInstance3D" parent="source_tortilla_m"]
+transform = Transform3D(0.878, 0, 0.479, 0, 1, 0, -0.479, 0, 0.878, -0.003, 0.13, -0.006)
+mesh = SubResource("mesh_flat_m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="source_tortilla_m"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("shape_well")
+
+[node name="source_tortilla_l" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.12)
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("2_source")
+ingredient = &"tortilla_l"
+board_path = NodePath("../board")
+
+[node name="t0" type="MeshInstance3D" parent="source_tortilla_l"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
 mesh = SubResource("mesh_flat")
 
-[node name="t1" type="MeshInstance3D" parent="source_tortilla"]
+[node name="t1" type="MeshInstance3D" parent="source_tortilla_l"]
 transform = Transform3D(0.955, 0, 0.296, 0, 1, 0, -0.296, 0, 0.955, 0.008, 0.055, -0.004)
 mesh = SubResource("mesh_flat")
 
-[node name="t2" type="MeshInstance3D" parent="source_tortilla"]
+[node name="t2" type="MeshInstance3D" parent="source_tortilla_l"]
 transform = Transform3D(0.825, 0, -0.565, 0, 1, 0, 0.565, 0, 0.825, -0.007, 0.08, 0.005)
 mesh = SubResource("mesh_flat")
 
-[node name="t3" type="MeshInstance3D" parent="source_tortilla"]
+[node name="t3" type="MeshInstance3D" parent="source_tortilla_l"]
 transform = Transform3D(0.995, 0, -0.1, 0, 1, 0, 0.1, 0, 0.995, 0.006, 0.105, 0.003)
 mesh = SubResource("mesh_flat")
 
-[node name="t4" type="MeshInstance3D" parent="source_tortilla"]
+[node name="t4" type="MeshInstance3D" parent="source_tortilla_l"]
 transform = Transform3D(0.878, 0, 0.479, 0, 1, 0, -0.479, 0, 0.878, -0.003, 0.13, -0.006)
 mesh = SubResource("mesh_flat")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="source_tortilla"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="source_tortilla_l"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("shape_well")
 
 [node name="source_meat" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.59)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -0.64)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -157,7 +239,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("shape_well")
 
 [node name="source_salad" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -0.16)
 collision_layer = 2
 collision_mask = 0
 monitoring = false
@@ -177,5 +259,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("shape_well")
 
 [node name="source_sauce" parent="." instance=ExtResource("10_bottle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, -0.62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, 0.28)
 board_path = NodePath("../board")

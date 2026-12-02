@@ -8,6 +8,9 @@ a mięso zdobywasz w kanałach pod altaną śmietnikową. Świat jest low-poly, 
    truchła w maszynce. Otwórz lokal tabliczką przy drzwiach – inaczej otworzy się sam i wpadnie tłum.
 2. **Obsługa.** Zapytaj klienta o zamówienie i imię, zapisz je w notatniku, złóż kebaba i zanieś go
    albo zawołaj klienta po imieniu. Klienci czekają dłużej w kolejce, ale łatwo ich zdenerwować.
+   Kebab jest mały, średni albo duży (trzy tortille) i domyślnie ma mięso, surówkę i sos po jednej
+   porcji – klienci mówią tylko o zmianach („bez sosu”, „z podwójnym mięsem”). Gwiazdki lokalu to
+   średnia z ostatnich opinii; im ich mniej, tym mniej i rzadziej przychodzą goście.
 3. **Uważaj.** Szczur w lokalu płoszy gości, a sanepid zdradza się tylko jednym dodatkowym pytaniem
    w rozmowie i pozna szczurze mięso po smaku. Niektórzy po cichu proszą o żywego szczura.
 4. **Zakupy.** Po nocy zamów w hurtowni bandaże, prawdziwe mięso lub ulepszenia. Kurier przyniesie
@@ -52,6 +55,8 @@ Udany unik ogłusza szczura: tnij go Spacją lub klikiem (kolejne cięcia z rzę
 do worka klawiszem R. Unik w ostatniej chwili ogłusza dłużej. Cięcie w powietrze i klepanie uników
 blokuje cię na chwilę. Złoty szczur potrafi zwodzić. X to ucieczka. W pierwszej nocy gra podpowiada
 właściwy unik. Zwykły szczur daje dwie porcje, wielki sześć, ale nie mieści się w worku.
+
+Wybite gniazdo po chwili zapełnia się znowu, ale już bez małych szczurów: tylko tłuste i wielkie.
 
 Zdrowie masz jedno na całą noc i samo nie wraca. Po pogryzieniu zostaje go ledwie odrobina. Bandaż
 leczy dużo, zjedzony kebab z mięsem tylko trochę. Kanały to mały labirynt, co noc inny; w zaułkach

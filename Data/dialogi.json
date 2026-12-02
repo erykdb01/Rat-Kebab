@@ -10,11 +10,18 @@
 
 	"skladniki": {
 		"meat": "mięso",
-		"meat_2": "podwójne mięso",
 		"salad": "surówka",
 		"sauce": "sos",
-		"tortilla": "podwójna tortilla",
-		"rat": "szczur"
+		"rat": "szczur",
+		"tortilla_s": "mały kebab",
+		"tortilla_m": "średni kebab",
+		"tortilla_l": "duży kebab",
+		"double_meat": "podwójnym mięsem",
+		"double_salad": "podwójną surówką",
+		"double_sauce": "podwójnym sosem",
+		"no_salad": "surówki",
+		"no_sauce": "sosu",
+		"extra_rat": "do tego żywy szczur"
 	},
 
 	"gracz": {
@@ -70,8 +77,6 @@
 
 		"czekam": ["Czekam na tego kebaba.", "Tak? Gotowe już?", "Słucham, o co chodzi?", "No i jak tam moje jedzenie?"],
 		"zamowienie": ["Poproszę tak: {lista}.", "Dla mnie: {lista}.", "Niech będzie tak: {lista}.", "Kierowniku, notuj: {lista}."],
-		"zamowienie_kolejnosc": ["Układaj od dołu: {lista}. Kolejność ma znaczenie.",
-			"Od samego dołu: {lista}. Nie pomieszaj.", "Po kolei, od dołu: {lista}."],
 		"zamowienie_po_cichu": ["(szeptem) Tylko dyskretnie. Poproszę: {lista}. Szczur ma być żywy.",
 			"(szeptem) Nachyl się. Chcę: {lista}. I żeby się jeszcze ruszał.",
 			"(szeptem) Nikomu ani słowa: {lista}. Szczur żywy, płacę podwójnie."],
@@ -97,7 +102,6 @@
 		"napiwek": ["Reszty nie trzeba.", "Masz coś ekstra za tempo.", "Zatrzymaj resztę."],
 		"pomylka": ["Coś się tu pomieszało.", "Zjem, ale nie to miało być.", "To chyba nie moj kebab.",
 			"Nie do końca tak miało być."],
-		"zla_kolejnosc": ["Kolejność miała być inna.", "Niby wszystko jest, tylko na opak.", "Od dołu miało iść inaczej."],
 		"zlamana_zasada": ["Tak się tego dziś nie robi.", "Kierownik chyba kazał inaczej.", "Wczoraj to jeszcze by przeszło."],
 		"bez_miesa": ["Kebab bez mięsa? To naleśnik.", "A gdzie mięso? Płacić nie będę.", "Sama zielenina? Dziękuję, nie."],
 		"szczur_w_kebabie": ["Fuj! To ma ogon!", "TU JEST SZCZUR! Wychodzę!", "Coś się rusza w moim kebabie!"],
@@ -313,35 +317,9 @@
 			]
 		},
 		"kaseko": {
-			"typ": "kaseko", "plec": "m", "tytul": "Tancerz", "stale_imie": "Kaseko", "nerwy": 4,
-			"powitania": ["Siema! Kaseko wpada na parkiet.", "Dobry wieczór! Słyszysz ten bit?",
-				"Głodny jestem jak po całej nocy tańca."],
-			"zamowienie": ["Gigant, dziesięć pięter: {lista}.", "Dzisiaj na bogato: {lista}."],
-			"imie": ["{imie}! Zapamiętaj, bo będę wracał.", "{imie}. Cała dzielnica zna."],
-			"po_zamowieniu": ["Czekam i trenuję.", "Spoko, mam co robić."],
-			"zawolany": ["Już sunę!", "Idę, idę, w rytmie."],
-			"ponaglenia": ["Bit leci, a kebaba nie ma.", "Spalam więcej, niż zjem!"],
-			"ponaglenia_kolejka": ["Kolejka stoi, ja nie umiem.", "Szybciej, bo zacznę tu obroty."],
-			"dzieki": ["To jest paliwo! Dzięki!", "Gigant jak się patrzy!"],
-			"pomylka": ["Coś się nie zgadza w piętrach, szefie.", "Prawie. Policz następnym razem."],
-			"smacznego": ["Mmm... aż nogi same chodzą."],
-			"rezygnacja": ["Zatańczę gdzie indziej."],
-			"wyproszony": ["Parkiet zamknięty? Szkoda."],
-			"opinie_super": ["Giganty tak dobre, że robię salto."],
-			"rozmowy": [
-				{"klient": "Nowy układ ćwiczę. Chcesz ocenić?",
-					"odpowiedzi": [
-						{"gracz": "Dziesięć na dziesięć.", "klient": "Wiedziałem! Masz oko.", "cierpliwosc": 20, "napiwek": 3},
-						{"gracz": "Tylko nie przy surówce.", "klient": "Dobra, trzymam dystans.", "cierpliwosc": 5},
-						{"gracz": "Widziałem lepsze.", "klient": "Auć. Gdzie niby?", "cierpliwosc": -15}
-					],
-					"wypros": {"gracz": "Układ proszę ćwiczyć na ulicy.", "klient": "Ulica doceni."}},
-				{"klient": "Po takim gigancie tańczę do rana.",
-					"odpowiedzi": [
-						{"gracz": "To dam porządną porcję.", "klient": "I to rozumiem!", "cierpliwosc": 20},
-						{"gracz": "A żołądek nie protestuje?", "klient": "Żołądek też tańczy.", "cierpliwosc": 8}
-					]}
-			]
+			"typ": "kaseko", "plec": "m", "tytul": "Klient", "stale_imie": "Kaseko", "nerwy": 4,
+			"zamowienie": ["Głodny jestem, więc dużo: {lista}.", "Dla mnie porządna porcja: {lista}.",
+				"Dzisiaj na bogato: {lista}."]
 		},
 
 		"babcia": {

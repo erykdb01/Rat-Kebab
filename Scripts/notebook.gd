@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal shouted(text: String)
 
+const Fade = preload("res://Scripts/fade.gd")
 const STICKY_LINES := 12
 
 var player: Node
@@ -53,6 +54,7 @@ func _input(event: InputEvent) -> void:
 
 func _open_pad() -> void:
 	pad.show()
+	Fade.pop(pad)
 	sticky.hide()
 	player.set_busy(true)
 	pad_text.grab_focus()
@@ -62,6 +64,7 @@ func _open_pad() -> void:
 
 func _open_shout() -> void:
 	shout.show()
+	Fade.pop(shout)
 	shout_line.clear()
 	player.set_busy(true)
 	shout_line.grab_focus()

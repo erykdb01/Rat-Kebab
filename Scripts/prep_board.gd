@@ -8,23 +8,24 @@ const KebabScript = preload("res://Scripts/kebab.gd")
 const Sfx = preload("res://Scripts/sfx.gd")
 const MAX_LAYERS := 10
 # Ile sekund trwa dołożenie składnika.
-const WAIT := {&"tortilla": 1.0, &"meat": 1.6, &"salad": 1.2, &"sauce": 1.0, &"rat": 1.6,
-	&"real_meat": 1.6}
+const WAIT := {&"meat": 1.6, &"salad": 1.2, &"sauce": 1.0, &"rat": 1.6, &"real_meat": 1.6}
+const TORTILLA_WAIT := 1.0
 const WRAP_TIME := 3.0
 const FIRST_LAYER_Y := 0.038
 const LAYER_HEIGHTS := {
-	&"tortilla": 0.014, &"meat": 0.036, &"salad": 0.034, &"sauce": 0.012, &"rat": 0.1,
-	&"real_meat": 0.036,
+	&"meat": 0.036, &"salad": 0.034, &"sauce": 0.012, &"rat": 0.1, &"real_meat": 0.036,
 }
 const ADD_PROMPTS := {
-	&"tortilla": "Dołóż tortillę",
+	&"tortilla_s": "Połóż małą tortillę",
+	&"tortilla_m": "Połóż średnią tortillę",
+	&"tortilla_l": "Połóż dużą tortillę",
 	&"meat": "Dodaj mięso",
 	&"salad": "Dodaj surówkę",
 	&"sauce": "Dodaj sos",
 	&"real_meat": "Dodaj PRAWDZIWE mięso",
 }
 
-var has_tortilla := false
+var tortilla := &"" # rozmiar leżącej tortilli (klucz z kebab.gd SIZES); pusty = brak
 var contents: Array[StringName] = [] # warstwy od dołu
 var _layers: Array[Node3D] = []
 
@@ -39,28 +40,30 @@ func add_prompt(ingredient: StringName, player) -> String:
 func add(ingredient: StringName, player) -> bool:
 	if _problem(ingredient, player):
 		return false
-	if ingredient == &"tortilla" and not has_tortilla:
-		has_tortilla = true
+	var is_tortilla := KebabScript.SIZES.has(ingredient)
+	if is_tortilla:
+		tortilla = ingredient
 	else:
 		contents.append(ingredient)
 	_refresh()
-	player.start_work("Nakładasz", WAIT[ingredient])
+	player.start_work("Nakładasz", TORTILLA_WAIT if is_tortilla else WAIT[ingredient])
 	Sfx.play_at(self, "plop")
 	return true
 
 func get_prompt(player) -> String:
 	if player.held and not player.held.is_in_group("rat"):
 		return "Masz zajęte ręce"
-	if not has_tortilla:
+	if not tortilla:
 		return "Deska: najpierw tortilla"
 	if player.held:
 		return "[E] Włóż szczura do kebaba" if contents.size() < MAX_LAYERS else "Więcej się nie zmieści"
+	var title: String = "[E] Zawiń kebaba (%s)" % KebabScript.SIZES[tortilla]
 	if contents.is_empty():
-		return "[E] Zawiń kebaba"
-	return "[E] Zawiń kebaba\nOd dołu: " + KebabScript.describe(contents)
+		return title
+	return title + "\nOd dołu: " + KebabScript.describe(contents)
 
 func interact(player) -> void:
-	if not has_tortilla:
+	if not tortilla:
 		return
 	if player.held:
 		if player.held.is_in_group("rat") and contents.size() < MAX_LAYERS:
@@ -77,23 +80,31 @@ func interact(player) -> void:
 func _hand_over(player) -> void:
 	var kebab = Kebab.instantiate()
 	add_child(kebab)
-	kebab.setup(contents.duplicate())
+	kebab.setup(tortilla, contents.duplicate())
 	player.hold(kebab)
 	Sfx.play_at(self, "wrap")
-	has_tortilla = false
+	tortilla = &""
 	contents.clear()
 	_refresh()
 
 func _problem(ingredient: StringName, player) -> String:
 	if player.held:
 		return "Masz zajęte ręce"
-	if not has_tortilla:
-		return "" if ingredient == &"tortilla" else "Najpierw połóż tortillę"
+	if KebabScript.SIZES.has(ingredient):
+		# Pustą tortillę można podmienić na inny rozmiar.
+		if not tortilla or (contents.is_empty() and tortilla != ingredient):
+			return ""
+		return "Tortilla już leży"
+	if not tortilla:
+		return "Najpierw połóż tortillę"
 	return "Więcej się nie zmieści" if contents.size() >= MAX_LAYERS else ""
 
 # Węzły tortilla/meat/salad/sauce/rat to wzory; warstwy są ich kopiami.
 func _refresh() -> void:
-	$tortilla.visible = has_tortilla
+	$tortilla.visible = not tortilla.is_empty()
+	if tortilla:
+		var width: float = KebabScript.SCALES[tortilla]
+		$tortilla.scale = Vector3(width, 1.0, width)
 	for layer in _layers:
 		layer.queue_free()
 	_layers.clear()

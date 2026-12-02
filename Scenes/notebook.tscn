@@ -3,15 +3,15 @@
 [ext_resource type="Script" path="res://Scripts/notebook.gd" id="1_notebook"]
 
 [sub_resource type="StyleBoxFlat" id="style_paper"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
 bg_color = Color(0.85, 0.8, 0.62, 0.95)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0.35, 0.25, 0.15, 1)
 
 [sub_resource type="StyleBoxFlat" id="style_lines"]
@@ -21,6 +21,19 @@ content_margin_right = 6.0
 content_margin_bottom = 4.0
 bg_color = Color(0.93, 0.89, 0.74, 1)
 
+[sub_resource type="StyleBoxFlat" id="style_plate"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+bg_color = Color(0.09, 0.055, 0.035, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.55, 0.34, 0.14, 1)
+anti_aliasing = false
+
 [node name="notebook" type="CanvasLayer"]
 layer = 6
 script = ExtResource("1_notebook")
@@ -29,32 +42,32 @@ script = ExtResource("1_notebook")
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -36.0
-offset_right = 420.0
-offset_bottom = -10.0
+offset_left = 16.0
+offset_top = -34.0
+offset_right = 16.0
+offset_bottom = -12.0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.86, 0.82, 0.68, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("style_plate")
 text = "[Tab] notatnik   [Q] zawołaj   [F] latarka"
 
 [node name="Sticky" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 276.0
-offset_bottom = 60.0
+offset_right = 216.0
+offset_bottom = 48.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("style_paper")
 
 [node name="StickyText" type="Label" parent="Sticky"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(230, 0)
+custom_minimum_size = Vector2(184, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.1, 0.08, 0.2, 1)
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 
 [node name="Pad" type="PanelContainer" parent="."]
@@ -90,7 +103,7 @@ theme_override_colors/font_placeholder_color = Color(0.35, 0.3, 0.25, 0.7)
 theme_override_colors/caret_color = Color(0.1, 0.08, 0.2, 1)
 theme_override_font_sizes/font_size = 19
 theme_override_styles/normal = SubResource("style_lines")
-placeholder_text = "Np. Marek: mięso, sos, bez surówki"
+placeholder_text = "Np. Marek: duży, bez surówki"
 wrap_mode = 1
 
 [node name="Shout" type="PanelContainer" parent="."]

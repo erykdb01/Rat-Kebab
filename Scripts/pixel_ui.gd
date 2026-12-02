@@ -1,6 +1,10 @@
 extends RefCounted
-# Wygląd interfejsu minigier (walka, sekwencja klawiszy): ostre ramki, ciemne, przybrudzone
+# Wygląd interfejsu (HUD, pauza, hurtownia, minigry): ostre ramki, ciemne, przybrudzone
 # kolory i czcionka bez wygładzania.
+
+# Szyldy budki: przypalone drewno w miedzianej ramie.
+const PLATE := Color(0.09, 0.055, 0.035, 0.9)
+const PLATE_BORDER := Color(0.55, 0.34, 0.14)
 
 const TEXT := Color(0.86, 0.82, 0.68)
 const DIM := Color(0.46, 0.44, 0.38)
@@ -30,7 +34,27 @@ static func theme() -> Theme:
 		_theme.set_color("font_color", "Label", TEXT)
 		_theme.set_color("font_outline_color", "Label", OUTLINE)
 		_theme.set_constant("outline_size", "Label", 4)
+		_theme.set_color("font_color", "Button", TEXT)
+		_theme.set_color("font_hover_color", "Button", ACCENT)
+		_theme.set_color("font_focus_color", "Button", ACCENT)
+		_theme.set_color("font_pressed_color", "Button", ACCENT)
+		_theme.set_stylebox("normal", "Button", frame(Color(0.14, 0.085, 0.05), PLATE_BORDER, 4.0))
+		_theme.set_stylebox("hover", "Button", frame(Color(0.24, 0.14, 0.06), ACCENT, 4.0))
+		_theme.set_stylebox("pressed", "Button", frame(Color(0.3, 0.17, 0.06), ACCENT, 4.0))
+		_theme.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	return _theme
+
+# Tło elementów HUD-u: szyld z grubszą dolną krawędzią.
+static func plate(border := PLATE_BORDER, margin := 3.0) -> StyleBoxFlat:
+	var style := frame(PLATE, border, margin)
+	style.set_border_width_all(1)
+	style.border_width_bottom = 3
+	style.content_margin_left = margin + 4.0
+	style.content_margin_right = margin + 4.0
+	style.content_margin_bottom = margin + 2.0
+	style.shadow_color = Color(0, 0, 0, 0.4)
+	style.shadow_size = 2
+	return style
 
 static func label(size: int, text := "") -> Label:
 	var node := Label.new()
@@ -39,11 +63,11 @@ static func label(size: int, text := "") -> Label:
 	return node
 
 # Kanciasta ramka bez zaokrągleń.
-static func frame(background := BACK, border := BORDER, margin := 10.0) -> StyleBoxFlat:
+static func frame(background := BACK, border := BORDER, margin := 7.0) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = background
 	style.border_color = border
-	style.set_border_width_all(4)
+	style.set_border_width_all(2)
 	style.set_content_margin_all(margin)
 	style.anti_aliasing = false
 	return style

@@ -57,11 +57,34 @@ notatnik, menu, ustawienia.
 - usunięty Pimpek: pani od Pimpka, szczur w kanałach, plakat, napisy, teksty i tekstury.
   Opisy wersji wyżej są historyczne; całość jest w gicie do commita `0fc3a78`.
 
+**2026-12-02** (jeszcze nie uruchamiane):
+- ocena lokalu w gwiazdkach (`rating.gd`): średnia z 20 ostatnich opinii, w zapisie; wpływa na liczbę
+  klientów i przerwy; wygonieni i ci, którzy wyszli bez kebaba, dają 1 gwiazdkę;
+- menu: kebab mały / średni / duży (trzy stosy tortilli), domyślnie mięso + surówka + sos; usunięta
+  podwójna tortilla i jej zasada nocy;
+- HUD na szyldach (zasada, zdrowie i bandaże w prawym dolnym rogu), tematyczna pauza i rozmowa;
+- celownik zmienia kolor na celu pod [E]; postęp czynności to kropki pod celownikiem;
+- przejścia (`fade.gd`): list, kanały, walka, hurtownia, nowa noc, menu; płynne okienka.
+
+**2026-12-02, po pierwszym sprawdzeniu** (jeszcze nie uruchamiane):
+- `dev/testy` (nowa walka) włączone do `dev/eryk` przez fast-forward;
+- usunięta własna kolejność warstw; mniejsze ramki UI; naprawione kropki postępu (były w rogu);
+- pięć studzienek w blacie: tortille mała / średnia / duża obok siebie, dalej mięso i surówka;
+  butelka sosu przesunięta;
+- z blatu usunięte kasa i rożen; lodówka na napoje (ozdoba);
+- ekrany pod sufitem usunięte, zamiast nich karty menu na ladzie i stolikach;
+- kebab w ręce mocniej różni się rozmiarem; po odrodzeniu bez małych szczurów;
+- Kaseko: muzyka raz na wizytę, zwykłe teksty (nie tancerz), dalej zamawia giganta;
+- standardowy skład kebaba opisany w liście od kierownika;
+- lokalny branch `dev/testy` usunięty (jego commit `a588e65` jest na `dev/eryk`).
+
 ## 4. Do zrobienia
 
-**Nowa walka** (branch `dev/walka`, 2026-12-01, nieuruchamiana): turowa walka zastąpiona walką na
-refleks (zapowiedź ataku -> unik -> ogłuszenie -> seria cięć), bez sił. Interfejs `battle.gd` ten sam,
-`sewer.gd` bez zmian. Liczby (czasy zapowiedzi, okna uników, obrażenia) do ustawienia po grze.
+**Nowa walka** (z brancha `dev/testy`, 2026-12-01): turowa walka zastąpiona walką na refleks
+(zapowiedź ataku -> unik -> ogłuszenie -> seria cięć), bez sił. Liczby (czasy zapowiedzi, okna
+uników, obrażenia) do ustawienia po grze.
+
+- [ ] Sprawdzić w grze etapy z 2026-12-02.
 
 - [ ] Endless: rozbudować kanały (czeka na wybór pomysłów).
 - [ ] Nowe składniki i sposoby ich zdobywania (czeka na wybór).
@@ -87,6 +110,8 @@ refleks (zapowiedź ataku -> unik -> ogłuszenie -> seria cięć), bez sił. Int
 - Sanepid to klient bez oznak; mandat, gdy szczur jest w lokalu lub trafi żywy w kebabie.
   Szczur niesiony w kuchni lub w worku się nie liczy.
 - Nie robić: rozbudowanej ekonomii, zapisu w środku nocy, ekwipunku poza licznikami i workiem.
+- Spirala w dół przy słabej ocenie jest zamierzona: **nie łagodzić**.
+- Klienci nie dyktują kolejności warstw.
 
 ## 6. Mapa projektu
 
@@ -102,6 +127,7 @@ gra `Scenes/game.tscn`.
 | Rozmowy, dymki, notatnik | `dialog_box.gd`, `dialogs.gd`, `speech.gd`, `notebook.gd` |
 | Kuchnia | `prep_board.gd`, `ingredient_source.gd`, `kebab.gd`, `grinder.gd`, `trash.gd` |
 | Kanały, walka, minigry | `sewer.gd`, `battle.gd`, `qte.gd`, `pixel_ui.gd` |
+| Ocena lokalu, gwiazdki, kropki postępu, przejścia | `rating.gd`, `stars.gd`, `work_dots.gd`, `fade.gd` |
 | Żywe szczury na górze | `rat.gd` |
 | Ekrany | `menu.gd`, `hud.gd`, `overlay.gd`, `letter.gd`, `shop.gd`, `settings.gd` |
 | Świat budowany w kodzie | `build.gd`, `decor.gd`, `outdoors.gd`, `backyard.gd`, `dumpster.gd` |
@@ -119,14 +145,21 @@ gra `Scenes/game.tscn`.
 
 - Co noc Kaseko (1–2 razy) poza listą klientów. W lokalu najwyżej 5 osób.
 - Samoczynne otwarcie: tłum i 2 dodatkowych klientów.
-- Kebab 20 zł, +5 za dodatkową porcję mięsa, −8 za błąd, bez mięsa 0; napiwek za szybkie i bezbłędne.
-  Gigant 35 zł. Kebab ze szczurem na zamówienie płatny podwójnie.
+- Kebab mały 16 / średni 20 / duży 26 zł, +5 za dodatkową porcję mięsa, −8 za błąd (także zły
+  rozmiar), bez mięsa 0; napiwek za szybkie i bezbłędne. Gigant 35 zł. Kebab ze szczurem na
+  zamówienie płatny podwójnie.
+- Zamówienie: rozmiar losowo; mięso podwójne 15%; surówka i sos: bez 20%, podwójne 15%.
+- Ocena: start 5 opinii po 4★. Liczba klientów ×0,55 (1★) – ×1 (4★) – ×1,15 (5★), minimum 5;
+  przerwy ×1,6 – ×1 – ×0,9.
+- Gniazda: na początku 1–3 szczury; zapełnione ponownie (po 40 s) mają 1–2 tłuste albo wielkiego
+  (35%), małych już nie ma. Złoty może się trafić i wtedy.
+- Muzyka Kaseko gra raz na wizytę.
 - Mandat 90 zł. Czynsz z tej samej kasy co zakupy.
 - Hurtownia: bandaż 20, prawdziwe mięso 60 (porcja), ostrzejszy nóż 80 (obrażenia ×1,35),
   szybsza maszynka 60 zł.
 - Zdrowie 50 na noc; po przegranej 3 i utrata połowy truchł z zejścia. Bandaż +30, kebab z mięsem +5.
 - Maszynka: zwykły szczur 2 porcje, wielki 6.
-- Zasady nocy (`rules.gd`): surówka wszędzie, dodatkowa tortilla, sos na wierzchu, mięso na spodzie,
+- Zasady nocy (`rules.gd`): surówka wszędzie, sos na wierzchu, mięso na spodzie,
   napiwki ×2 przy mniejszej cierpliwości, drożyzna (+5 zł, błąd ×2). Kaseko ich nie dotyczy.
 
 **Endless** (`endless.gd`, noc n):

@@ -31,7 +31,7 @@ const PHOTO_SIZE := 1.3 # bok kwadratu w metrach
 const PHOTO_TOP := 1.95 # wysokość górnej krawędzi stojącego klienta
 const HEAD_ROOM := 0.15 # z pionowego zdjęcia ucinana jest ta część nadmiaru u góry, reszta u dołu
 # Ruchome zdjęcie: poziomy pasek kwadratowych klatek "nazwa_anim.png";
-# opcjonalny "nazwa_anim.ogg" gra w pętli i idzie za klientem.
+# opcjonalny "nazwa_anim.ogg" gra raz i idzie za klientem.
 const ANIM_SUFFIX := "_anim"
 const ANIM_FPS := 10.0
 const MUSIC_VOLUME := -6.0 # w dB
@@ -40,17 +40,19 @@ const MUSIC_GROUP := &"customer_music" # po tej grupie radio wie, kiedy się prz
 # Postacie z własnym zdjęciem (nikt inny go nie dostaje).
 const CHARACTER_LOOKS := {"kaseko": "res://Textures/zdjecia/kaseko_anim.png"}
 const GIANT_LAYERS := 10 # tyle składników ma gigant (najwyżej MAX_LAYERS z prep_board.gd)
-const GIANT_PRICE := 35 # zamiast BASE_PRICE
+const DOUBLE_CHANCE := 0.15 # podwójna porcja, osobno dla każdego składnika
+const WITHOUT_CHANCE := 0.2 # "bez surówki", "bez sosu"
+const SIZE_PRICES := {&"tortilla_s": 16, &"tortilla_m": 20, &"tortilla_l": 26}
+const GIANT_PRICE := 35 # zamiast ceny z SIZE_PRICES
 const SECRET_CHANCE := 0.12 #zwykły klient po cichu zamawia żywego szczura
 const DEFAULT_NERVES := 3 # po tylu irytacjach wychodzi ("nerwy" w dialogi.json)
 const QUEUE_DRAIN := 0.5 # w kolejce cierpliwość ubywa wolniej
 const QUEUE_COMPLAINT := 40.0 # co tyle sekund w kolejce narzeka
 const SPEED := 1.6
 const AISLE_X := 0.5 # przejście wzdłuż lady
-const BASE_PRICE := 20
 const DOUBLE_MEAT_PRICE := 5
 const MISTAKE_COST := 8
-const COUNTED: Array[StringName] = [&"meat", &"rat", &"salad", &"sauce", &"tortilla"]
+const COUNTED: Array[StringName] = [&"meat", &"rat", &"salad", &"sauce"]
 const SPRITE_Y := 0.88
 const SEAT_HEIGHT := 0.52 # siedzisko krzesła; dół zdjęcia siedzącego klienta
 const FOOD_PATIENCE := 1.8 # po przyjęciu zamówienia czeka dłużej
@@ -99,8 +101,8 @@ var _queue_time := 0.0
 var chats := 0
 var speech := Speech.new() # wypowiedzi nad głową
 var _greeting := {}
-var order: Array[StringName] = [] # warstwy od dołu
-var strict := false # czy liczy się kolejność
+var order_size := &"tortilla_m" # rozmiar tortilli (kebab.gd SIZES)
+var order: Array[StringName] = [] # zamówione porcje
 var time_left := 0.0
 var _max_time := 1.0
 var _bonus_tip := 0
@@ -189,7 +191,7 @@ func interact(player) -> void:
 		player.discard()
 		served.emit(self, 0, false)
 		if wants_rat():
-			_leave(_line("surowy_szczur"), 2, _line("opinia_surowy_szczur"))
+			_leave(_line("surowy_szczur"), 1, _line("opinia_surowy_szczur"))
 		elif kind == &"sanepid":
 			_fine()
 		else:
@@ -198,9 +200,10 @@ func interact(player) -> void:
 		if not ordered:
 			say(_line("nie_zamowione"))
 			return
+		var size: StringName = player.held.size
 		var contents: Array[StringName] = player.held.contents
 		player.discard()
-		_rate(contents)
+		_rate(size, contents)
 
 # --- Rozmowa (wywoływane przez okno dialogu) ---
 
@@ -396,7 +399,7 @@ func _start_music(path: String) -> void:
 	if not ResourceLoader.exists(path):
 		return
 	var stream: AudioStreamOggVorbis = load(path)
-	stream.loop = true
+	stream.loop = false
 	_music = AudioStreamPlayer3D.new()
 	_music.stream = stream
 	_music.volume_db = MUSIC_VOLUME
@@ -405,8 +408,13 @@ func _start_music(path: String) -> void:
 	_music.position.y = 1.4
 	_music.bus = &"Muzyka"
 	_music.add_to_group(MUSIC_GROUP)
+	_music.finished.connect(_on_music_finished)
 	add_child(_music)
 	_music.play()
+
+# Muzyka gra raz na wizytę; potem cisza i radio przestaje się przyciszać.
+func _on_music_finished() -> void:
+	_music.remove_from_group(MUSIC_GROUP)
 
 # Przy muzyce klatka wynika z miejsca w nagraniu, żeby obraz się nie rozjeżdżał z dźwiękiem.
 func _animate(delta: float) -> void:
@@ -430,58 +438,67 @@ func _make_order() -> void:
 	if giant:
 		_make_giant_order()
 		return
-	order = [&"meat"]
+	order_size = SIZE_PRICES.keys().pick_random()
 	# Tylko zwykli klienci bez własnej postaci; sanepid nigdy o to nie prosi.
 	secret = kind == &"regular" and Dialogs.character(character).is_empty() \
 		and randf() < SECRET_CHANCE
+	# Domyślnie po porcji mięsa, surówki i sosu; klient mówi tylko o zmianach.
+	# Sanepid bierze pojedyncze mięso: wystarczy jedna porcja prawdziwego.
+	order = [&"meat"]
+	if randf() < DOUBLE_CHANCE and kind != &"sanepid":
+		order.append(&"meat")
+	for id in [&"salad", &"sauce"]:
+		var roll := randf()
+		if roll < WITHOUT_CHANCE:
+			continue
+		order.append(id)
+		if roll > 1.0 - DOUBLE_CHANCE:
+			order.append(id)
 	if wants_rat():
 		order.append(&"rat")
-	# Sanepid bierze pojedyncze mięso: wystarczy jedna porcja prawdziwego.
-	if randf() < 0.3 and kind != &"sanepid":
-		order.append(&"meat")
-	if randf() < 0.6:
-		order.append(&"salad")
-	if randf() < 0.6:
-		order.append(&"sauce")
-	if randf() < 0.15:
-		order.append(&"tortilla")
-	strict = not wants_rat() and not rule in Rules.RECIPE and order.size() > 1 and randf() < 0.3
-	if strict:
-		order.shuffle()
 
-# Gigant: 2-3 porcje mięsa, reszta to surówka, sos i najwyżej 2 dodatkowe tortille.
-# Kolejność się nie liczy.
+# Gigant: duża tortilla, 2-3 porcje mięsa, reszta to surówka i sos.
 func _make_giant_order() -> void:
+	order_size = &"tortilla_l"
 	order = [&"meat", &"meat", &"salad", &"sauce"]
 	if randf() < 0.5:
 		order.append(&"meat")
 	while order.size() < GIANT_LAYERS:
-		var extra: StringName = [&"salad", &"sauce", &"tortilla"].pick_random()
-		if extra != &"tortilla" or order.count(extra) < 2:
-			order.append(extra)
+		order.append([&"salad", &"sauce"].pick_random())
 
 # Zamówienie powiedziane słowami postaci.
 func _order_text() -> String:
-	var words: Array[String] = []
-	if strict:
-		for id in order:
-			words.append(Dialogs.ingredient(id))
-		return _line("zamowienie_kolejnosc", {"lista": ", potem ".join(words)})
-	# Tylko to, co ma być w środku: "mięso, surówka i sos".
-	for id in COUNTED:
-		var amount := order.count(id)
-		if giant and amount > 1:
-			# U giganta liczy się dokładna liczba: "3× mięso".
-			words.append("%d× %s" % [amount, Kebab.NAMES[id]])
-		elif id == &"meat" and amount > 1:
-			words.append(Dialogs.ingredient("meat_2"))
-		elif amount > 0:
-			words.append(Dialogs.ingredient(id))
-	var last: String = words.pop_back()
-	var list := "%s i %s" % [", ".join(words), last] if words else last
+	var list := Dialogs.ingredient(order_size)
+	if giant:
+		# U giganta liczy się dokładna liczba: "3× mięso".
+		var counts: Array[String] = []
+		for id in [&"meat", &"salad", &"sauce"]:
+			counts.append("%d× %s" % [order.count(id), Kebab.NAMES[id]])
+		list += ": " + _join(counts)
+	else:
+		# Tylko odstępstwa od domyślnego składu: "z podwójnym sosem, bez surówki".
+		var doubled: Array[String] = []
+		var without: Array[String] = []
+		for id in [&"meat", &"salad", &"sauce"]:
+			if order.count(id) > 1:
+				doubled.append(Dialogs.ingredient("double_%s" % id))
+			elif not id in order:
+				without.append(Dialogs.ingredient("no_%s" % id))
+		if doubled:
+			list += " z " + _join(doubled)
+		if without:
+			list += (", bez " if doubled else " bez ") + _join(without)
+		if &"rat" in order:
+			list += ", " + Dialogs.ingredient("extra_rat")
 	return _line("zamowienie_po_cichu" if secret else "zamowienie", {"lista": list})
 
-func _rate(contents: Array[StringName]) -> void:
+# "a, b i c"
+func _join(words: Array[String]) -> String:
+	if words.size() < 2:
+		return "".join(words)
+	return "%s i %s" % [", ".join(words.slice(0, -1)), words[-1]]
+
+func _rate(size: StringName, contents: Array[StringName]) -> void:
 	var wanted_rat := wants_rat()
 	if &"rat" in contents and not wanted_rat:
 		served.emit(self, 0, false)
@@ -509,22 +526,16 @@ func _rate(contents: Array[StringName]) -> void:
 	var wanted := order.duplicate()
 	if rule == &"surowka" and not &"salad" in wanted:
 		wanted.append(&"salad")
-	if rule == &"tortilla" and not &"tortilla" in wanted:
-		wanted.append(&"tortilla")
-	var mistakes := 0
+	var mistakes := 0 if size == order_size else 1
 	for id in COUNTED:
 		mistakes += absi(contents.count(id) - wanted.count(id))
-	var wrong_order := strict and mistakes == 0 and contents != order
-	if wrong_order:
-		mistakes = 1
 	var misplaced: bool = (rule == &"sos_na_wierzchu" and &"sauce" in contents
 			and contents[-1] != &"sauce") \
 		or (rule == &"mieso_na_spodzie" and contents[0] != &"meat")
 	if misplaced:
 		mistakes += 1
-	var broke_rule: bool = misplaced or (rule == &"surowka" and not &"salad" in contents) \
-		or (rule == &"tortilla" and not &"tortilla" in contents)
-	var base := GIANT_PRICE if giant else BASE_PRICE
+	var broke_rule: bool = misplaced or (rule == &"surowka" and not &"salad" in contents)
+	var base: int = GIANT_PRICE if giant else SIZE_PRICES[order_size]
 	var mistake_cost := MISTAKE_COST
 	if rule == &"drozyzna":
 		base += Rules.PRICE_BONUS
@@ -542,10 +553,6 @@ func _rate(contents: Array[StringName]) -> void:
 		reaction = _line("zlamana_zasada")
 		_opinion = _line("opinie_ok" if mistakes == 1 else "opinie_zle")
 		_stars = 3 if mistakes == 1 else 2
-	elif wrong_order:
-		reaction = _line("zla_kolejnosc")
-		_opinion = _line("opinie_ok")
-		_stars = 3
 	elif mistakes > 0:
 		reaction = _line("pomylka")
 		_opinion = _line("opinie_ok" if mistakes == 1 else "opinie_zle")

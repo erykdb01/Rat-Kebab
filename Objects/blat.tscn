@@ -43,6 +43,18 @@ operation = 2
 size = Vector3(0.49401855, 0.49951172, 0.73742676)
 material = SubResource("StandardMaterial3D_i0ila")
 
+[node name="studzienka4" type="CSGBox3D" parent="CSGCombiner3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1726, 0.80063546, 0.0049438477)
+operation = 2
+size = Vector3(0.49401855, 0.49951172, 0.73742676)
+material = SubResource("StandardMaterial3D_i0ila")
+
+[node name="studzienka5" type="CSGBox3D" parent="CSGCombiner3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5726, 0.80063546, 0.0049438477)
+operation = 2
+size = Vector3(0.49401855, 0.49951172, 0.73742676)
+material = SubResource("StandardMaterial3D_i0ila")
+
 [node name="CSGBox3D6" type="CSGBox3D" parent="CSGCombiner3D" unique_id=193811462]
 transform = Transform3D(1.645, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15583742, -0.8264048)
 size = Vector3(5.265, 1.1283252, 0.7294922)

@@ -2,6 +2,7 @@ extends CanvasLayer
 # Cutscenka przed pierwszą nocą: list od kierownika. Gra stoi, aż list się skończy albo gracz
 # go pominie (przycisk lub Esc). Klik, Enter, spacja i E: dopisz stronę albo przejdź dalej.
 
+const Fade = preload("res://Scripts/fade.gd")
 const CHARS_PER_SECOND := 55.0
 const PAPER_SIZE := Vector2(620, 500)
 const PAPER := Color(0.78, 0.72, 0.6)
@@ -15,6 +16,8 @@ Nocna zmiana, od 22:00 do czwartej. Do odwołania.
 Czynsz płacisz po każdej nocy: na początek {czynsz} zł, potem co noc o {podwyzka} zł więcej. Nie zapłacisz – koniec.
 
 Organizm też ma granice: w ciągu nocy najwyżej {bandaze} bandaże i {kebaby} kebaby na rany.
+
+Standard kebaba: mięso, surówka i sos, po jednej porcji. Klient mówi tylko o rozmiarze i zmianach.
 
 Mięsa nadal nie kupujemy. Nasza franczyza znalazła lepsze sposoby.""",
 	"""Sposoby biegają w kanałach. Właz jest w altanie śmietnikowej na podwórku, nóż leży pod drabiną.
@@ -39,6 +42,7 @@ var _page := 0
 var _text := Label.new()
 var _hint := Label.new()
 var _tween: Tween
+var _closing := false
 
 func _ready() -> void:
 	layer = 12
@@ -100,6 +104,9 @@ func _ready() -> void:
 	_show_page()
 
 func _input(event: InputEvent) -> void:
+	if _closing:
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_close()
@@ -130,7 +137,14 @@ func _advance() -> void:
 	else:
 		_close()
 
+# Kartka gaśnie w czerni, a z czerni wyłania się lokal.
 func _close() -> void:
+	if _closing:
+		return
+	_closing = true
+	Fade.through(get_parent(), _finish, 0.5)
+
+func _finish() -> void:
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	queue_free()
