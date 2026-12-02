@@ -1,13 +1,13 @@
 extends StaticBody3D
-# Maszynka do mięsa: truchła z torby albo szczur z ręki. Jeden szczur to dwie porcje,
+# Maszynka do mięsa: truchła z torby albo szczur z ręki. Jeden szczur to jedna porcja,
 # wielki szczur daje ich więcej.
 
 signal meat_ground(portions: int)
 
 const Sfx = preload("res://Scripts/sfx.gd")
 const Qte = preload("res://Scripts/qte.gd")
-const PORTIONS := 2 # porcje ze zwykłego szczura
-const BIG_PORTIONS := 6 # porcje z wielkiego szczura
+const PORTIONS := 1 # porcje ze zwykłego szczura
+const BIG_PORTIONS := 3 # porcje z wielkiego szczura
 const GRIND_TIME := 2.5
 const SHAKES := 20
 const JAM_CHANCE := 0.25 # szansa, że przy mieleniu się zatnie

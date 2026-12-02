@@ -223,8 +223,8 @@ func _show_nest(nest: Dictionary) -> void:
 		var kind: Dictionary = Battle.KINDS[rats[i]]
 		var sprite := Sprite3D.new()
 		var frames := [
-			load("res://Textures/szczury/%s_0.png" % kind["texture"]),
-			load("res://Textures/szczury/%s_1.png" % kind["texture"])]
+			load("res://Textures/rats/%s_0.png" % kind["texture"]),
+			load("res://Textures/rats/%s_1.png" % kind["texture"])]
 		sprite.set_meta("frames", frames)
 		sprite.texture = frames[0]
 		sprite.pixel_size = 0.012 * kind["size"]

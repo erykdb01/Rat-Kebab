@@ -48,16 +48,16 @@ const HINTS := {&"left": "Uskocz w prawo [D]", &"right": "Uskocz w lewo [A]",
 # "key_time" = czas na klawisz przy łapaniu do worka (0 = nie mieści się w worku).
 const KINDS := {
 	&"zwykly": {"name": "Szczur kanałowy", "hp": 18, "bite": [4, 6], "tell": 0.8,
-		"idle": [0.7, 1.4], "feint": 0.0, "texture": "szczur", "size": 1.0,
+		"idle": [0.7, 1.4], "feint": 0.0, "texture": "rat", "size": 1.0,
 		"tint": Color.WHITE, "key_time": 0.85},
 	&"tlusty": {"name": "Tłusty szczur", "hp": 28, "bite": [6, 9], "tell": 0.95,
-		"idle": [0.9, 1.5], "feint": 0.0, "texture": "szczur", "size": 1.35,
+		"idle": [0.9, 1.5], "feint": 0.0, "texture": "rat", "size": 1.35,
 		"tint": Color.WHITE, "key_time": 0.75},
 	&"wielki": {"name": "Wielki szczur", "hp": 46, "bite": [6, 9], "tell": 0.7,
-		"idle": [0.5, 1.0], "feint": 0.0, "texture": "szczur", "size": 1.8,
+		"idle": [0.5, 1.0], "feint": 0.0, "texture": "rat", "size": 1.8,
 		"tint": Color(0.75, 0.55, 0.5), "key_time": 0.0},
 	&"zloty": {"name": "Złoty szczur", "hp": 22, "bite": [5, 7], "tell": 0.7,
-		"idle": [0.5, 1.0], "feint": 0.4, "texture": "zloty", "size": 1.0,
+		"idle": [0.5, 1.0], "feint": 0.4, "texture": "golden_rat", "size": 1.0,
 		"tint": Color.WHITE, "key_time": 0.65},
 }
 const SPRITE_SIZE := Vector2(288, 156)
@@ -222,7 +222,7 @@ func _set_phase(phase: Phase, length := 0.0) -> void:
 func _next_enemy() -> void:
 	var kind: Dictionary = KINDS[enemies[0]]
 	_enemy_hp = ceili(kind["hp"] * rat_hp_scale)
-	_enemy.texture = load("res://Textures/szczury/%s_0.png" % kind["texture"])
+	_enemy.texture = load("res://Textures/rats/%s_0.png" % kind["texture"])
 	_enemy.size = SPRITE_SIZE * kind["size"]
 	_enemy_name.text = kind["name"] if enemies.size() == 1 \
 		else "%s (w gnieździe: %d)" % [kind["name"], enemies.size()]
@@ -590,7 +590,7 @@ func _build() -> void:
 	shade.gui_input.connect(_on_click)
 	_stage.add_child(shade)
 
-	_shadow.texture = load("res://Textures/swiat/cien.png")
+	_shadow.texture = load("res://Textures/world/cien.png")
 	_sharp(_shadow)
 	_shadow.stretch_mode = TextureRect.STRETCH_SCALE
 	_stage.add_child(_shadow)

@@ -22,7 +22,7 @@ Standard kebaba: mięso, surówka i sos, po jednej porcji. Klient mówi tylko o 
 Mięsa nadal nie kupujemy. Nasza franczyza znalazła lepsze sposoby.""",
 	"""Sposoby biegają w kanałach. Właz jest w altanie śmietnikowej na podwórku, nóż leży pod drabiną.
 
-Truchła zmielisz w maszynce (1 szczur = 2 porcje). Żywego schowasz do worka ([R] wyjmuje go i chowa). Niektórzy klienci po cichu o takiego proszą.
+Truchła zmielisz w maszynce (1 szczur = 1 porcja). Żywego schowasz do worka ([R] wyjmuje go i chowa). Niektórzy klienci po cichu o takiego proszą.
 
 Reszta nie musi wiedzieć, co je.
 

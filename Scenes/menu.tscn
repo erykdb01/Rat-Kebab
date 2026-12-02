@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/menu.gd" id="1_menu"]
-[ext_resource type="PackedScene" path="res://Scenes/rest.tscn" id="2_rest"]
+[ext_resource type="PackedScene" path="res://Scenes/restaurant.tscn" id="2_rest"]
 [ext_resource type="Script" path="res://Scripts/outdoors.gd" id="3_outdoors"]
 [ext_resource type="Script" path="res://Scripts/decor.gd" id="4_decor"]
 [ext_resource type="Environment" path="res://Materials/night_env.tres" id="5_env"]
@@ -52,7 +52,7 @@ script = ExtResource("1_menu")
 
 [node name="world" type="Node3D" parent="."]
 
-[node name="rest" parent="world" instance=ExtResource("2_rest")]
+[node name="restaurant" parent="world" instance=ExtResource("2_rest")]
 
 [node name="outdoors" type="Node3D" parent="world"]
 script = ExtResource("3_outdoors")
@@ -193,7 +193,7 @@ Walka: A/D, S, W – uniki, Spacja – cięcie, R – worek,
 X – ucieczka;  minigry: WASD lub strzałki
 
 Mięso: właz w altanie prowadzi do kanałów. Ubij
-szczury i zmiel truchła (2 porcje, wielki szczur 6).
+szczury i zmiel truchła (1 porcja, wielki szczur 3).
 Obróć tabliczkę przy drzwiach, żeby otworzyć lokal;
 po 4 minutach otworzy się sam i wpadnie tłum.
 Zapytaj klienta o zamówienie, potem o imię i zapisz

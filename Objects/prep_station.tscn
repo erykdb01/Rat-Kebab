@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://Objects/food_sauce.tscn" id="9_sauce"]
 [ext_resource type="PackedScene" path="res://Objects/sauce_bottle.tscn" id="10_bottle"]
 
-[ext_resource type="Texture2D" path="res://Textures/szczury/szczur_0.png" id="11_rat"]
+[ext_resource type="Texture2D" path="res://Textures/rats/rat_0.png" id="11_rat"]
 
 [sub_resource type="BoxMesh" id="mesh_board"]
 material = ExtResource("3_mboard")

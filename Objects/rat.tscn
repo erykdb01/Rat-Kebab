@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/rat.gd" id="1_rat"]
-[ext_resource type="Texture2D" path="res://Textures/szczury/szczur_0.png" id="2_tex"]
-[ext_resource type="Texture2D" path="res://Textures/swiat/cien.png" id="3_shadow"]
+[ext_resource type="Texture2D" path="res://Textures/rats/rat_0.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://Textures/world/cien.png" id="3_shadow"]
 
 [sub_resource type="StandardMaterial3D" id="mat_shadow"]
 transparency = 1

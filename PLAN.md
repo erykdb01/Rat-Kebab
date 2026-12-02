@@ -57,7 +57,7 @@ notatnik, menu, ustawienia.
 - usunięty Pimpek: pani od Pimpka, szczur w kanałach, plakat, napisy, teksty i tekstury.
   Opisy wersji wyżej są historyczne; całość jest w gicie do commita `0fc3a78`.
 
-**2026-12-02** (jeszcze nie uruchamiane):
+**Wersja 4** (tag `v4.0`, 2026-12-02; właściciel sprawdził w grze zmiany sprzed porządków):
 - ocena lokalu w gwiazdkach (`rating.gd`): średnia z 20 ostatnich opinii, w zapisie; wpływa na liczbę
   klientów i przerwy; wygonieni i ci, którzy wyszli bez kebaba, dają 1 gwiazdkę;
 - menu: kebab mały / średni / duży (trzy stosy tortilli), domyślnie mięso + surówka + sos; usunięta
@@ -66,7 +66,7 @@ notatnik, menu, ustawienia.
 - celownik zmienia kolor na celu pod [E]; postęp czynności to kropki pod celownikiem;
 - przejścia (`fade.gd`): list, kanały, walka, hurtownia, nowa noc, menu; płynne okienka.
 
-**2026-12-02, po pierwszym sprawdzeniu** (jeszcze nie uruchamiane):
+Dalsze zmiany w `v4.0`:
 - `dev/testy` (nowa walka) włączone do `dev/eryk` przez fast-forward;
 - usunięta własna kolejność warstw; mniejsze ramki UI; naprawione kropki postępu (były w rogu);
 - pięć studzienek w blacie: tortille mała / średnia / duża obok siebie, dalej mięso i surówka;
@@ -78,13 +78,18 @@ notatnik, menu, ustawienia.
 - standardowy skład kebaba opisany w liście od kierownika;
 - lokalny branch `dev/testy` usunięty (jego commit `a588e65` jest na `dev/eryk`).
 
+Porządki na koniec (sprawdzone tylko przez headless):
+- szczury dają o połowę mniej porcji;
+- pliki i foldery po angielsku, zdjęcia klientów ponumerowane; tekstury świata zachowały nazwy;
+- usunięte nieużywane tekstury (`doner`, `ekran`) i sekcja `dotnet`; `diagramy/` to teraz `Diagramy/`.
+
 ## 4. Do zrobienia
 
 **Nowa walka** (z brancha `dev/testy`, 2026-12-01): turowa walka zastąpiona walką na refleks
 (zapowiedź ataku -> unik -> ogłuszenie -> seria cięć), bez sił. Liczby (czasy zapowiedzi, okna
 uników, obrażenia) do ustawienia po grze.
 
-- [ ] Sprawdzić w grze etapy z 2026-12-02.
+- [ ] Sprawdzić w grze porządki z `v4.0` i balans mięsa po zmniejszeniu porcji.
 
 - [ ] Endless: rozbudować kanały (czeka na wybór pomysłów).
 - [ ] Nowe składniki i sposoby ich zdobywania (czeka na wybór).
@@ -92,7 +97,7 @@ uników, obrażenia) do ustawienia po grze.
 - [ ] Losowe zdarzenia nocne, przez które idzie fabuła (czeka na wybór).
 - [ ] Nazwa w `project.godot` to „DunerKebub”, a gra to „Rat Kebab” – ujednolicić przed eksportem
   (zmiana przeniesie folder z zapisami i ustawieniami).
-- [ ] Po stronie właściciela: poprawki dialogów; opcjonalnie zdjęcia w `Textures/zdjecia/zwykli/k`
+- [ ] Po stronie właściciela: poprawki dialogów; opcjonalnie zdjęcia w `Textures/clients/extra/female`
   (bez nich nie ma zwykłych klientek).
 
 ## 5. Decyzje właściciela (trwałe)
@@ -133,9 +138,10 @@ gra `Scenes/game.tscn`.
 | Świat budowany w kodzie | `build.gd`, `decor.gd`, `outdoors.gd`, `backyard.gd`, `dumpster.gd` |
 | Drobne | `radio.gd`, `radio_knob.gd`, `open_sign.gd`, `night.gd`, `sfx.gd` |
 
-- Teksty: `Data/dialogi.json` (edytuje go też właściciel – nie nadpisywać jego zmian).
-- Zdjęcia: `Textures/zdjecia/`; zwykli w `zwykli/m|k`; ruchome to pasek klatek `nazwa_anim.png`
-  z opcjonalnym `.ogg`.
+- Teksty: `Data/dialogs.json` (edytuje go też właściciel – nie nadpisywać jego zmian).
+- Nazwy plików po angielsku (wyjątek: `Textures/world/` i `Diagramy/`).
+- Zdjęcia: `Textures/clients/client_N` (lista w `customer.gd`), dodatkowe w `extra/male|female`;
+  ruchome to pasek klatek `client_N_anim.png` z opcjonalnym `.ogg`.
 - Układ świata: kuchnia x -3.95..-2.3; lada x ≈ -1.35 (blat dolny y 0.827); sala x > -0.9;
   podwórko x -7..-1.2, z 5..13; kanały osobno przy x = 80.
 - Generatory grafik i dźwięków: `.godot/claude_test/gen_assets.py`, `gen_world.py` – tylko lokalnie
@@ -158,7 +164,7 @@ gra `Scenes/game.tscn`.
 - Hurtownia: bandaż 20, prawdziwe mięso 60 (porcja), ostrzejszy nóż 80 (obrażenia ×1,35),
   szybsza maszynka 60 zł.
 - Zdrowie 50 na noc; po przegranej 3 i utrata połowy truchł z zejścia. Bandaż +30, kebab z mięsem +5.
-- Maszynka: zwykły szczur 2 porcje, wielki 6.
+- Maszynka: zwykły (i tłusty) szczur 1 porcja, wielki 3.
 - Zasady nocy (`rules.gd`): surówka wszędzie, sos na wierzchu, mięso na spodzie,
   napiwki ×2 przy mniejszej cierpliwości, drożyzna (+5 zł, błąd ×2). Kaseko ich nie dotyczy.
 
@@ -178,5 +184,5 @@ Sanepid od 2. nocy, dwóch od 8. Liczby są policzone na papierze, nie sprawdzon
 
 ## 8. Repozytorium
 
-Pracujemy na `dev/eryk` (`main` jest stary). Tagi `v1.0` i `v2.0`; agent niczego nie wypychał na
-GitHub. W `v1.0` jest przesunięty węzeł `rest` (naprawione później).
+Pracujemy na `dev/eryk` (`main` jest stary). Tagi `v1.0`–`v4.0`. W `v1.0` jest przesunięty węzeł
+lokalu (naprawione później).

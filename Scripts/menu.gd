@@ -42,9 +42,9 @@ func _ready() -> void:
 	Sfx.make_loop($radio, "radio")
 	$radio.play()
 	Fade.from_black(self)
-	_add_rat("szczur", -200.0, 130.0)
-	_add_rat("szczur", -700.0, 95.0)
-	_add_rat("szczur", 1900.0, -160.0)
+	_add_rat("rat", -200.0, 130.0)
+	_add_rat("rat", -700.0, 95.0)
+	_add_rat("rat", 1900.0, -160.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _settings.visible and event.is_action_pressed("ui_cancel"):
@@ -72,8 +72,8 @@ func _process(delta: float) -> void:
 func _add_rat(variant: String, x: float, speed: float) -> void:
 	var node := TextureRect.new()
 	var frames := [
-		load("res://Textures/szczury/%s_0.png" % variant),
-		load("res://Textures/szczury/%s_1.png" % variant)]
+		load("res://Textures/rats/%s_0.png" % variant),
+		load("res://Textures/rats/%s_1.png" % variant)]
 	node.texture = frames[0]
 	node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

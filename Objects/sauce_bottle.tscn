@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/ingredient_source.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://Textures/swiat/sos.png" id="2_sauce"]
-[ext_resource type="Texture2D" path="res://Textures/swiat/etykieta.png" id="3_label"]
-[ext_resource type="Texture2D" path="res://Textures/swiat/plastik_kremowy.png" id="4_plastic"]
+[ext_resource type="Texture2D" path="res://Textures/world/sos.png" id="2_sauce"]
+[ext_resource type="Texture2D" path="res://Textures/world/etykieta.png" id="3_label"]
+[ext_resource type="Texture2D" path="res://Textures/world/plastik_kremowy.png" id="4_plastic"]
 
 [sub_resource type="StandardMaterial3D" id="mat_body"]
 albedo_color = Color(1.1, 0.95, 0.9, 1)

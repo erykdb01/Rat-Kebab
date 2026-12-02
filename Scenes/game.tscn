@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bv8ovn3w0cj1"]
 
-[ext_resource type="PackedScene" uid="uid://bvauk0mk1q6ou" path="res://Scenes/rest.tscn" id="1_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://bvauk0mk1q6ou" path="res://Scenes/restaurant.tscn" id="1_e2o6t"]
 [ext_resource type="PackedScene" uid="uid://dfgpch1ffxc4m" path="res://Objects/player.tscn" id="2_feb5d"]
 [ext_resource type="PackedScene" path="res://Scenes/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://Objects/prep_station.tscn" id="4_station"]
@@ -22,7 +22,7 @@
 [node name="game" type="Node3D" unique_id=1248679954]
 script = ExtResource("6_game")
 
-[node name="rest" parent="." unique_id=1604944046 instance=ExtResource("1_e2o6t")]
+[node name="restaurant" parent="." unique_id=1604944046 instance=ExtResource("1_e2o6t")]
 
 [node name="player" parent="." unique_id=678003766 instance=ExtResource("2_feb5d")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)

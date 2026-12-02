@@ -35,8 +35,8 @@ var _player: Node3D
 var _target := Vector3.ZERO
 var _pause := 1.0
 var _frames: Array[Texture2D] = [
-	preload("res://Textures/szczury/szczur_0.png"),
-	preload("res://Textures/szczury/szczur_1.png")]
+	preload("res://Textures/rats/rat_0.png"),
+	preload("res://Textures/rats/rat_1.png")]
 var _anim_time := 0.0
 
 @onready var sprite: Sprite3D = $Sprite3D

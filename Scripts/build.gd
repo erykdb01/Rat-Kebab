@@ -1,9 +1,9 @@
 @tool
 extends RefCounted
 # Klocki do budowania low-poly otoczenia w kodzie: pudełka, walce, naklejki, napisy, światła.
-# Tekstury z Textures/swiat, zawsze z filtrem "nearest" (piksele).
+# Tekstury z Textures/world, zawsze z filtrem "nearest" (piksele).
 
-const TEXTURE := "res://Textures/swiat/%s.png"
+const TEXTURE := "res://Textures/world/%s.png"
 
 static var _cache := {} # materiały
 static var _meshes := {} # wspólne siatki: te same bryły karta rysuje za jednym razem

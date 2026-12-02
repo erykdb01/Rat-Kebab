@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Objects/food_salad.tscn" id="4_salad"]
 [ext_resource type="Material" path="res://Materials/sauce.tres" id="5_sauce"]
 
-[ext_resource type="Texture2D" path="res://Textures/szczury/szczur_0.png" id="6_rat"]
+[ext_resource type="Texture2D" path="res://Textures/rats/rat_0.png" id="6_rat"]
 
 [sub_resource type="CylinderMesh" id="mesh_drip"]
 material = ExtResource("5_sauce")

@@ -54,7 +54,7 @@ zrobić właściwy unik tuż przed uderzeniem:
 Udany unik ogłusza szczura: tnij go Spacją lub klikiem (kolejne cięcia z rzędu bolą mocniej) albo wrzuć
 do worka klawiszem R. Unik w ostatniej chwili ogłusza dłużej. Cięcie w powietrze i klepanie uników
 blokuje cię na chwilę. Złoty szczur potrafi zwodzić. X to ucieczka. W pierwszej nocy gra podpowiada
-właściwy unik. Zwykły szczur daje dwie porcje, wielki sześć, ale nie mieści się w worku.
+właściwy unik. Zwykły szczur daje jedną porcję, wielki trzy, ale nie mieści się w worku.
 
 Wybite gniazdo po chwili zapełnia się znowu, ale już bez małych szczurów: tylko tłuste i wielkie.
 
@@ -64,6 +64,6 @@ czasem coś leży.
 
 ## Dla autorów
 - Uruchomienie: otwórz `project.godot` w Godot 4.7.
-- Dialogi i imiona: `Data/dialogi.json`.
-- Zdjęcia klientów: `Textures/zdjecia/`.
+- Dialogi i imiona: `Data/dialogs.json`.
+- Zdjęcia klientów: `Textures/clients/` (nowe dorzucaj do `extra/male` i `extra/female`).
 - Stan prac i opis kodu: `PLAN.md`.

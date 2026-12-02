@@ -1,7 +1,7 @@
 extends RefCounted
-# Teksty i imiona z pliku Data/dialogi.json. "domyslne" to wspólna pula, "postacie" ją nadpisują.
+# Teksty i imiona z pliku Data/dialogs.json. "domyslne" to wspólna pula, "postacie" ją nadpisują.
 
-const PATH := "res://Data/dialogi.json"
+const PATH := "res://Data/dialogs.json"
 
 static var _data := {}
 static var _heard := {} # rozmowy, które już padły tej nocy
@@ -12,7 +12,7 @@ static func reload() -> void:
 	_heard = {}
 	var json := JSON.new()
 	if json.parse(FileAccess.get_file_as_string(PATH)) != OK:
-		push_error("dialogi.json, linia %d: %s" % [
+		push_error("dialogs.json, linia %d: %s" % [
 			json.get_error_line() + 1, json.get_error_message()])
 	elif json.data is Dictionary:
 		_data = json.data

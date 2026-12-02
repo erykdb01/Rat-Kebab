@@ -14,7 +14,7 @@ const DUCK_SPEED := 30.0 # dB na sekundę
 const STATIONS: Array = [
 	["Radio Kebab 66,6 FM", "radio"],
 	["Disco Maszynka 92,1 FM", "radio_disco"],
-	["Nocny Spokój 101,3 FM", "radio_noc"],
+	["Nocny Spokój 101,3 FM", "radio_calm"],
 	["Radio Remiza 88,8 FM", "radio_polka"],
 ]
 const NEWS: Array[String] = [

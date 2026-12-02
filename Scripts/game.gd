@@ -542,7 +542,7 @@ func _spawn_customer(place_in_group: int, crowd: bool) -> void:
 		customer.patience *= Rules.RUSHED_PATIENCE
 	Sfx.play_at($open_sign, "bell")
 
-# Płeć zwykłego klienta: kobiety przychodzą, gdy są dla nich zdjęcia w zwykli/k.
+# Płeć zwykłego klienta: kobiety przychodzą, gdy są dla nich zdjęcia w extra/female.
 func _regular_gender() -> String:
 	return ["m", "k"].pick_random() if CustomerScript.extra_photos("k") else "m"
 

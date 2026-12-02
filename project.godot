@@ -19,10 +19,6 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[dotnet]
-
-project/assembly_name="DunerKebub"
-
 [gui]
 
 theme/custom_font="res://Materials/serif.tres"

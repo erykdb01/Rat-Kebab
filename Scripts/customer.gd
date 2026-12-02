@@ -1,7 +1,7 @@
 extends Area3D
 # Klient: wchodzi, rozmawia i zamawia przy ladzie, czeka (zwykle przy stoliku), dostaje kebaba
 # do ręki albo podchodzi zawołany po imieniu, płaci, czasem je i wychodzi.
-# Zachowanie zależy od rodzaju (TYPES), teksty od postaci z Data/dialogi.json.
+# Zachowanie zależy od rodzaju (TYPES), teksty od postaci z Data/dialogs.json.
 # W kolejce czeka dłużej; zbyt często drażniony wychodzi.
 
 signal served(customer: Node, payment: int, may_sit: bool)
@@ -18,14 +18,16 @@ const Sfx = preload("res://Scripts/sfx.gd")
 const Night = preload("res://Scripts/night.gd")
 const Speech = preload("res://Scripts/speech.gd")
 const Rules = preload("res://Scripts/rules.gd")
-const PHOTO:= "res://Textures/zdjecia/%s.%s"
+const PHOTO:= "res://Textures/clients/%s.%s"
 const PHOTO_TYPES: Array[String] = ["png", "jpg", "webp"]
 # Zdjęcia losowane według płci: te z głównego folderu (PHOTOS) i wszystkie z EXTRA_PHOTOS.
 const PHOTOS := {
-	"m": ["filozof", "gadula", "gbur", "poeta", "sanepid", "smakosz", "student", "teoretyk", "zwykly"],
-	"k": ["babcia"],
+	"m": ["client_1", "client_2", "client_3", "client_4", "client_5", "client_6", "client_7",
+		"client_8", "client_9"],
+	"k": ["client_10"],
 }
-const EXTRA_PHOTOS := "res://Textures/zdjecia/zwykli/%s/" # m albo k
+const EXTRA_PHOTOS := "res://Textures/clients/extra/%s/"
+const EXTRA_FOLDERS := {"m": "male", "k": "female"}
 const PHOTO_PIXELS := 64 # bok zdjęcia po rozpikselowaniu; mniej = większe piksele
 const PHOTO_SIZE := 1.3 # bok kwadratu w metrach
 const PHOTO_TOP := 1.95 # wysokość górnej krawędzi stojącego klienta
@@ -38,14 +40,14 @@ const MUSIC_VOLUME := -6.0 # w dB
 const MUSIC_DISTANCE := 14.0 # dalej niż tyle metrów jej nie słychać
 const MUSIC_GROUP := &"customer_music" # po tej grupie radio wie, kiedy się przyciszyć
 # Postacie z własnym zdjęciem (nikt inny go nie dostaje).
-const CHARACTER_LOOKS := {"kaseko": "res://Textures/zdjecia/kaseko_anim.png"}
+const CHARACTER_LOOKS := {"kaseko": "res://Textures/clients/client_11_anim.png"}
 const GIANT_LAYERS := 10 # tyle składników ma gigant (najwyżej MAX_LAYERS z prep_board.gd)
 const DOUBLE_CHANCE := 0.15 # podwójna porcja, osobno dla każdego składnika
 const WITHOUT_CHANCE := 0.2 # "bez surówki", "bez sosu"
 const SIZE_PRICES := {&"tortilla_s": 16, &"tortilla_m": 20, &"tortilla_l": 26}
 const GIANT_PRICE := 35 # zamiast ceny z SIZE_PRICES
 const SECRET_CHANCE := 0.12 #zwykły klient po cichu zamawia żywego szczura
-const DEFAULT_NERVES := 3 # po tylu irytacjach wychodzi ("nerwy" w dialogi.json)
+const DEFAULT_NERVES := 3 # po tylu irytacjach wychodzi ("nerwy" w dialogs.json)
 const QUEUE_DRAIN := 0.5 # w kolejce cierpliwość ubywa wolniej
 const QUEUE_COMPLAINT := 40.0 # co tyle sekund w kolejce narzeka
 const SPEED := 1.6
@@ -336,7 +338,7 @@ func see_rat() -> void:
 
 # Zdjęcia z własnych folderów zwykłych klientów (bez nich nie przychodzą zwykłe klientki).
 static func extra_photos(of_gender: String) -> Array[String]:
-	var folder := EXTRA_PHOTOS % of_gender
+	var folder: String = EXTRA_PHOTOS % EXTRA_FOLDERS[of_gender]
 	var paths: Array[String] = []
 	for file in ResourceLoader.list_directory(folder):
 		if file.get_extension().to_lower() in ["png", "jpg", "jpeg", "webp"]:
