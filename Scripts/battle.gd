@@ -62,7 +62,8 @@ const KINDS := {
 }
 const SPRITE_SIZE := Vector2(288, 156)
 const SPRITE_TINT := Color(0.82, 0.82, 0.74) # szczur w półmroku kanału
-const PANEL_HEIGHT := 138.0
+const PANEL_HEIGHT := 178.0
+const INTENT_SIZE := 30 # czcionka zapowiedzi ataku
 const FILTER_PIXELS := 2.0 # wielkość piksela interfejsu walki
 const LEGEND := "A/D uniki · S schylenie · W parowanie · Spacja lub klik: cięcie ogłuszonego"
 
@@ -604,7 +605,6 @@ func _build() -> void:
 	_add_label(enemy_column, _enemy_name, 18)
 	Ui.bar(enemy_column, _enemy_bar)
 	_add_label(enemy_column, _enemy_hp_text, 14)
-	_add_label(enemy_column, _enemy_intent, 20)
 
 	_player_box = _info_box()
 	var player_column := _player_box.get_child(0)
@@ -630,6 +630,10 @@ func _build() -> void:
 	legend.modulate = Ui.DIM
 	legend.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(legend)
+	# Zapowiedź ataku: duża, tuż nad przyciskami. Kolor daje "modulate", stąd biała czcionka.
+	_enemy_intent.add_theme_color_override("font_color", Color.WHITE)
+	_enemy_intent.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_add_label(column, _enemy_intent, INTENT_SIZE)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	column.add_child(row)

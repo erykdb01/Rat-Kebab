@@ -87,7 +87,8 @@ Porządki na koniec (sprawdzone tylko przez headless):
 
 **Nowa walka** (z brancha `dev/testy`, 2026-12-01): turowa walka zastąpiona walką na refleks
 (zapowiedź ataku -> unik -> ogłuszenie -> seria cięć), bez sił. Liczby (czasy zapowiedzi, okna
-uników, obrażenia) do ustawienia po grze.
+uników, obrażenia) do ustawienia po grze. Czerwona zapowiedź ataku jest duża, nad przyciskami
+(tag `v4.1`).
 
 - [ ] Sprawdzić w grze porządki z `v4.0` i balans mięsa po zmniejszeniu porcji.
 
@@ -184,5 +185,5 @@ Sanepid od 2. nocy, dwóch od 8. Liczby są policzone na papierze, nie sprawdzon
 
 ## 8. Repozytorium
 
-Pracujemy na `dev/eryk` (`main` jest stary). Tagi `v1.0`–`v4.0`. W `v1.0` jest przesunięty węzeł
+Pracujemy na `dev/eryk` (`main` jest stary). Tagi `v1.0`–`v4.1`. W `v1.0` jest przesunięty węzeł
 lokalu (naprawione później).
