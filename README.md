@@ -4,7 +4,7 @@ Mała, humorystyczna gra z widokiem z pierwszej osoby (Godot 4.7): prowadzisz no
 a mięso zdobywasz w kanałach pod altaną śmietnikową. Świat jest low-poly, postacie to pikselowe obrazki.
 
 ## Jak grać
-1. **Przygotowania (4 minuty).** Zejdź włazem do kanałów, pokonaj szczury w turowej walce i zmiel
+1. **Przygotowania (4 minuty).** Zejdź włazem do kanałów, pokonaj szczury w walce na refleks i zmiel
    truchła w maszynce. Otwórz lokal tabliczką przy drzwiach – inaczej otworzy się sam i wpadnie tłum.
 2. **Obsługa.** Zapytaj klienta o zamówienie i imię, zapisz je w notatniku, złóż kebaba i zanieś go
    albo zawołaj klienta po imieniu. Klienci czekają dłużej w kolejce, ale łatwo ich zdenerwować.
@@ -33,13 +33,25 @@ Gra zapisuje się sama po zakupach między nocami.
 | H | bandaż |
 | G | zjedz kebaba z mięsem |
 | F | latarka |
-| 1–5 | odpowiedzi w rozmowie i akcje w walce |
+| 1–5 | odpowiedzi w rozmowie |
+| A/D, S, W, Spacja, R, X | walka (patrz niżej) |
 | WASD / strzałki | minigry na refleks |
 | Esc | pauza i ustawienia |
 
 ## Walka w kanałach
-Szczur zapowiada ruch: przed skokiem się zasłoń, skulonego przebij pchnięciem. Pchnięcie kosztuje siły,
-które odzyskujesz cięciem i zasłoną. Zwykły szczur daje dwie porcje, wielki sześć, ale nie mieści się w worku.
+Walka toczy się w czasie rzeczywistym (jak Punch-Out!!). Szczur zapowiada atak zmianą pozy, a ty musisz
+zrobić właściwy unik tuż przed uderzeniem:
+
+| Zapowiedź | Odpowiedź |
+|---|---|
+| rzuca się w lewo / w prawo | uskok w przeciwną stronę: D / A |
+| szykuje skok | schylenie: S |
+| szczerzy zęby | parowanie nożem: W (krótkie okno) |
+
+Udany unik ogłusza szczura: tnij go Spacją lub klikiem (kolejne cięcia z rzędu bolą mocniej) albo wrzuć
+do worka klawiszem R. Unik w ostatniej chwili ogłusza dłużej. Cięcie w powietrze i klepanie uników
+blokuje cię na chwilę. Złoty szczur potrafi zwodzić. X to ucieczka. W pierwszej nocy gra podpowiada
+właściwy unik. Zwykły szczur daje dwie porcje, wielki sześć, ale nie mieści się w worku.
 
 Zdrowie masz jedno na całą noc i samo nie wraca. Po pogryzieniu zostaje go ledwie odrobina. Bandaż
 leczy dużo, zjedzony kebab z mięsem tylko trochę. Kanały to mały labirynt, co noc inny; w zaułkach

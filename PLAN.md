@@ -59,6 +59,10 @@ notatnik, menu, ustawienia.
 
 ## 4. Do zrobienia
 
+**Nowa walka** (branch `dev/walka`, 2026-12-01, nieuruchamiana): turowa walka zastąpiona walką na
+refleks (zapowiedź ataku -> unik -> ogłuszenie -> seria cięć), bez sił. Interfejs `battle.gd` ten sam,
+`sewer.gd` bez zmian. Liczby (czasy zapowiedzi, okna uników, obrażenia) do ustawienia po grze.
+
 - [ ] Endless: rozbudować kanały (czeka na wybór pomysłów).
 - [ ] Nowe składniki i sposoby ich zdobywania (czeka na wybór).
 - [ ] Tropy sanepidu i fałszywe tropy (czeka na akceptację).
