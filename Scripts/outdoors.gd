@@ -21,11 +21,12 @@ var _traffic: Array[Dictionary] = []
 
 func _ready() -> void:
 	# grunt pod wszystkim
-	B.box(self, Vector3(0, -0.14, 2), Vector3(80, 0.04, 80), B.mat("asfalt", ASPHALT, 0.5))
+	B.box(self, Vector3(0, -0.14, 2), Vector3(160, 0.04, 160), B.mat("asfalt", ASPHALT, 0.5))
 	_front()
 	_east()
 	_back()
 	_west()
+	_outskirts()
 	_distant()
 	_restaurant_outside()
 	# Na zewnątrz cienie nic nie wnoszą, a kosztują.
@@ -93,13 +94,28 @@ func _west() -> void:
 		_building(Vector3(-11.0, house[1] / 2, house[0]), Vector3(5, house[1], 6.4), house[2])
 	_building(Vector3(-6.2, 1.9, 0.0), Vector3(3.2, 3.8, 9.6), "blok")
 
-# Dalekie wieżowce na horyzoncie.
+# Druga linia zabudowy za ulicą pod oknami i róg za podwórkiem, żeby przez okna nie było pustek.
+func _outskirts() -> void:
+	var heights := [9.0, 11.0, 8.5, 12.0, 10.0, 9.5, 11.0]
+	for i in heights.size():
+		_building(Vector3(20.0, heights[i] / 2, -19.0 + i * 7.0), Vector3(5, heights[i], 6.6),
+			"kamienica" if i % 2 else "blok")
+	_building(Vector3(13.6, 3.25, 22.6), Vector3(6, 6.5, 3.6), "kamienica")
+	_pavement(Vector3(14.0, -0.015, 19.9), Vector3(6, 0.04, 1.6))
+
+# Dalekie wieżowce na horyzoncie: bliższy i dalszy pierścień.
 func _distant() -> void:
 	var spots := [Vector3(-28, 0, -24), Vector3(-12, 0, -30), Vector3(14, 0, -27), Vector3(27, 0, -8),
 		Vector3(26, 0, 17), Vector3(10, 0, 33), Vector3(-17, 0, 32), Vector3(-27, 0, 8)]
 	for i in spots.size():
 		var height := 10.0 + (i * 5) % 9
 		_building(spots[i] + Vector3(0, height / 2, 0), Vector3(7, height, 7), "blok" if i % 2 else "kamienica")
+	var far := [Vector3(-45, 0, -30), Vector3(-25, 0, -46), Vector3(2, 0, -48), Vector3(30, 0, -42),
+		Vector3(44, 0, -22), Vector3(48, 0, 0), Vector3(45, 0, 24), Vector3(30, 0, 42),
+		Vector3(4, 0, 48), Vector3(-24, 0, 46), Vector3(-45, 0, 28), Vector3(-48, 0, -2)]
+	for i in far.size():
+		var height := 14.0 + (i * 7) % 11
+		_building(far[i] + Vector3(0, height / 2, 0), Vector3(9, height, 9), "kamienica" if i % 2 else "blok")
 
 # Szyld, daszek i dach lokalu widziane z zewnątrz.
 func _restaurant_outside() -> void:

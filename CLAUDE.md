@@ -32,8 +32,6 @@ Godot. Check actual engine version in project.godot.
 - Test only relevant functionality.
 - Keep explanations concise.
 - Always raise your own concerns: why, and what to do instead.
-- Do not run the game; the user reports errors (pasted from the Godot debugger).
-- Checking scripts with `godot --headless` needs the user's consent first.
 
 ## Token efficiency
 - Never scan .godot/, .git/ or imported assets recursively.
@@ -44,17 +42,17 @@ Godot. Check actual engine version in project.godot.
 - Answer briefly, in Polish. Keep stage summaries short.
 - Edit files one by one; no bulk scripts that overwrite existing files.
 - Do not generate screenshots or images of the game.
-- Do not run tests; the user tests in game. Just say when it is ready and give short steps.
+- Do not run tests; the user tests in game. Just say when it is ready.
 
 ## Plan and progress
-- Read `PLAN.md` before starting work; update it after each stage.
-- Do one stage at a time, then wait for the user.
+- Read `PLAN.md` before starting work.
+- Describe your changes very briefly: a few short bullets (what and where), no code or details.
+- Keep `PLAN.md` short: one line per change; drop finished items whose history is in git.
 
 ## Computer safety (strict)
 - Work only inside the project folder. Never read, write or run anything for purposes outside the project.
 - Leaving the project folder is FORBIDDEN without the user's explicit prior permission.
 - Never install or download anything without asking first and explaining why and how necessary it is.
-- Log every download/installation and every exit from the project folder in `DZIENNIK_CLAUDE.md` (git-ignored).
 - Using the installed `godot` / `python3` for the project is fine if all their writes stay in the project:
   run Godot with `--headless` and `HOME`, `XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME`
   redirected to `.godot/claude_test/`. Put temporary files there too, not in `/tmp`.

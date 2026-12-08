@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="DunerKebub"
+config/name="Rat Kebab"
 run/main_scene="res://Scenes/menu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 

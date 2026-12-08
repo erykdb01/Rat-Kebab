@@ -4,3 +4,9 @@
 
 # Lokalny dziennik Claude
 DZIENNIK_CLAUDE.md
+
+# Eksport gry (.exe idzie do GitHub Release, nie do repo)
+/build/
+
+# Pliki importu Godota przy diagramach (nie są potrzebne)
+/Diagramy/**/*.import

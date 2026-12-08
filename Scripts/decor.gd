@@ -225,5 +225,5 @@ func _windows() -> void:
 		for offset in [-1.34, -0.45, 0.45, 1.34]:
 			B.box(self, Vector3(4.0, 1.97, z + offset), Vector3(0.07, 2.0, 0.06), frame)
 		B.box(self, Vector3(4.0, 2.35, z), Vector3(0.07, 0.05, 2.7), frame)
-		B.quad(self, Vector3(4.01, 1.97, z), Vector2(2.66, 2.0), B.glow(Color(0.45, 0.45, 0.46, 0.12)), Vector3(0, -90, 0))
+		B.quad(self, Vector3(4.01, 1.97, z), Vector2(2.66, 2.0), B.glow(Color(1, 1, 1, 0.03)), Vector3(0, -90, 0))
 		B.solid(self, Vector3(4.0, 1.97, z), Vector3(0.1, 2.0, 2.7))
