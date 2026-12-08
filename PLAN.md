@@ -24,7 +24,7 @@ nocy, Kaseko, radio, zapis między nocami i rekord.
 
 Po `v4.1` (nie sprawdzone w grze): szyby prawie niewidoczne, bez szarego nalotu; większe miasto
 (druga linia kamienic na wschodzie, róg za podwórkiem, dalszy pierścień wieżowców, grunt 160×160).
-Merge `main` → `dev/eryk` w toku (bez commita); `Diagramy/` z `main`, rozpakowane i posortowane
+Branch `dev/eryk` scalony z `main` i usunięty; `Diagramy/` z `main`, rozpakowane i posortowane
 do podfolderów (wyjątek od zakazu zmian, na prośbę właściciela); README w stylu strony sklepu.
 
 ## 3. Do zrobienia
@@ -35,8 +35,8 @@ do podfolderów (wyjątek od zakazu zmian, na prośbę właściciela); README w 
 - [ ] Nowe składniki i sposoby zdobycia – *czeka na wybór*.
 - [ ] Tropy sanepidu i fałszywe tropy – *czeka na akceptację*.
 - [ ] Losowe zdarzenia nocne niosące fabułę – *czeka na wybór*.
-- [ ] Eksport `.exe`: preset gotowy (`export_presets.cfg`, wynik w `build/`, poza gitem);
-  brakuje szablonów eksportu. Nazwa projektu to już „Rat Kebab”.
+- [ ] Wydać `.exe` (`build/`, poza gitem) w GitHub Release. Pod Wine tylko z `--rendering-driver opengl3`
+  (D3D12 się wysypuje); na Windowsie zostaje D3D12 – decyzja właściciela.
 - [ ] Właściciel: poprawki dialogów; opcjonalnie zdjęcia w `Textures/clients/extra/female`
   (bez nich nie ma zwykłych klientek).
 
@@ -124,4 +124,4 @@ gra `Scenes/game.tscn`.
 
 ## 7. Repozytorium
 
-Pracujemy na `dev/eryk` (`main` jest stary). Tagi `v1.0`–`v4.1`.
+Pracujemy na `main` (jedyny branch). Tagi `v1.0`–`v4.1`.
