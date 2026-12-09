@@ -1,40 +1,47 @@
 extends CanvasLayer
 # Cutscenka przed pierwszą nocą: list od kierownika. Gra stoi, aż list się skończy albo gracz
 # go pominie (przycisk lub Esc). Klik, Enter, spacja i E: dopisz stronę albo przejdź dalej.
+# Kartka jest rysowana w PIXEL razy mniejszej rozdzielczości i powiększana bez wygładzania.
 
 const Fade = preload("res://Scripts/fade.gd")
 const CHARS_PER_SECOND := 55.0
-const PAPER_SIZE := Vector2(620, 500)
-const PAPER := Color(0.78, 0.72, 0.6)
-const INK := Color(0.14, 0.1, 0.08)
+const PIXEL := 2
+const PAPER_SIZE := Vector2i(350, 290) # w pikselach kartki
+const PAPER := Color(0.8, 0.74, 0.6)
+const STAIN := Color(0.55, 0.4, 0.24)
+const INK := Color(0.12, 0.13, 0.3)
+const TILT := -1.5 # stopnie
+# Pismo odręczne z systemu; gdy żadnego nie ma, Godot weźmie zastępcze.
+const HAND_FONTS: Array[String] = ["Segoe Print", "Comic Sans MS", "Comic Neue", "Purisa",
+	"Z003", "URW Chancery L", "cursive"]
 # Wstawki: {czynsz}, {podwyzka}, {bandaze}, {kebaby}, {minuty}
 const PAGES: Array[String] = [
 	"""Nowy Pracowniku!
 
-Nocna zmiana, od 22:00 do czwartej. Do odwołania.
+Nocna zmiana, od 22:00 do 04:00. Do odwołania.
 
 Czynsz płacisz po każdej nocy: na początek {czynsz} zł, potem co noc o {podwyzka} zł więcej. Nie zapłacisz – koniec.
 
 Organizm też ma granice: w ciągu nocy najwyżej {bandaze} bandaże i {kebaby} kebaby na rany.
 
-Standard kebaba: mięso, surówka i sos, po jednej porcji. Klient mówi tylko o rozmiarze i zmianach.
+Zwykly kebab: mięso, surówka i sos, po jednej porcji. Klient mówi tylko o rozmiarze i zmianach.
 
 Mięsa nadal nie kupujemy. Nasza franczyza znalazła lepsze sposoby.""",
-	"""Sposoby biegają w kanałach. Właz jest w altanie śmietnikowej na podwórku, nóż leży pod drabiną.
+	"""Biegają one w kanałach. Właz jest w altanie śmietnikowej na podwórku.
 
-Truchła zmielisz w maszynce (1 szczur = 1 porcja). Żywego schowasz do worka ([R] wyjmuje go i chowa). Niektórzy klienci po cichu o takiego proszą.
+Ich truchła zmielisz w maszynce (1 szczur = 1 porcja). Żywego schowasz do worka ([R] wyjmuje go i chowa). Niektórzy klienci po cichu o takiego poproszą.
 
 Reszta nie musi wiedzieć, co je.
 
-Rany same się nie goją. W apteczce został jeden bandaż [H]. Kebab z mięsem [G] pomaga tylko odrobinę.""",
+Rany same się nie goją. W apteczce został jeden bandaż [H].""",
 	"""Gdy będzie z czego kroić, obróć tabliczkę przy drzwiach. Po {minuty} min lokal otworzy się sam i wpadnie tłum. Pytaj o zamówienie i imię, zapisuj w notatniku [Tab].
 
-Po nocy możesz u nas zamówić towar. Kurier przyniesie go następnej nocy.
+Towar zamawiasz u nas w każdej chwili [P]. Kurier jedzie godzinę, dwie. Za późno w nocy – przywiezie jutro.
 
 Sanepid pozna szczura po smaku. Dla nich warto mieć prawdziwe mięso. Drogie.
 
 Powodzenia. Nie dzwoń.
-        Kierownik rejonu""",
+		Kierownik rejonu""",
 ]
 
 var values := {} # wstawki do tekstu; ustawić przed dodaniem do sceny
@@ -59,29 +66,51 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
-	var paper := PanelContainer.new()
-	paper.custom_minimum_size = PAPER_SIZE
-	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = PAPER
-	style.set_content_margin_all(36.0)
-	style.shadow_color = Color(0, 0, 0, 0.7)
-	style.shadow_size = 18
-	paper.add_theme_stylebox_override("panel", style)
-	center.add_child(paper)
+	var holder := SubViewportContainer.new()
+	holder.stretch = true
+	holder.stretch_shrink = PIXEL
+	holder.custom_minimum_size = Vector2(PAPER_SIZE * PIXEL)
+	holder.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.pivot_offset = holder.custom_minimum_size / 2.0
+	holder.rotation_degrees = TILT
+	center.add_child(holder)
+	var view := SubViewport.new()
+	view.transparent_bg = true
+	view.gui_disable_input = true
+	holder.add_child(view)
+
+	var paper := TextureRect.new()
+	paper.texture = _paper_texture()
+	paper.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	paper.set_anchors_preset(Control.PRESET_FULL_RECT)
+	view.add_child(paper)
+	var margins := MarginContainer.new()
+	margins.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right"]:
+		margins.add_theme_constant_override("margin_" + side, 20)
+	for side in ["top", "bottom"]:
+		margins.add_theme_constant_override("margin_" + side, 14)
+	view.add_child(margins)
 	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	paper.add_child(column)
+	margins.add_child(column)
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(HAND_FONTS)
+	font.antialiasing = TextServer.FONT_ANTIALIASING_NONE
+	font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# Litery pojawiają się po kolei, ale układ wierszy od razu jest docelowy.
 	_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	_text.add_theme_font_override("font", font)
 	_text.add_theme_color_override("font_color", INK)
-	_text.add_theme_font_size_override("font_size", 19)
+	_text.add_theme_font_size_override("font_size", 11)
+	_text.add_theme_constant_override("line_spacing", -1)
 	column.add_child(_text)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hint.add_theme_color_override("font_color", Color(INK, 0.6))
-	_hint.add_theme_font_size_override("font_size", 15)
+	_hint.add_theme_font_override("font", font)
+	_hint.add_theme_color_override("font_color", Color(INK, 0.55))
+	_hint.add_theme_font_size_override("font_size", 9)
 	column.add_child(_hint)
 
 	var skip := Button.new()
@@ -99,9 +128,34 @@ func _ready() -> void:
 	add_child(skip)
 
 	# Kartka wyłania się z ciemności.
-	paper.modulate.a = 0.0
-	create_tween().tween_property(paper, "modulate:a", 1.0, 1.0)
+	holder.modulate.a = 0.0
+	create_tween().tween_property(holder, "modulate:a", 1.0, 1.0)
 	_show_page()
+
+# Pikselowa kartka: przybrudzone, poszarpane brzegi, zgięcie w pół i ślad po kubku.
+func _paper_texture() -> ImageTexture:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 66
+	var image := Image.create(PAPER_SIZE.x, PAPER_SIZE.y, false, Image.FORMAT_RGBA8)
+	var fold := int(PAPER_SIZE.y / 2.0)
+	var cup := Vector2(PAPER_SIZE.x - 62, 52)
+	for y in PAPER_SIZE.y:
+		for x in PAPER_SIZE.x:
+			var edge := mini(mini(x, PAPER_SIZE.x - 1 - x), mini(y, PAPER_SIZE.y - 1 - y))
+			if edge < 3 and rng.randf() < 0.55 - edge * 0.2:
+				continue # poszarpany brzeg zostaje przezroczysty
+			var color := PAPER.darkened(rng.randf() * 0.05)
+			if edge < 10:
+				color = color.darkened((10 - edge) * 0.018)
+			if y == fold:
+				color = color.darkened(0.12)
+			elif y == fold + 1:
+				color = color.lightened(0.08)
+			var ring := absf(Vector2(x, y).distance_to(cup) - 22.0)
+			if ring < 2.0 and rng.randf() < 0.75:
+				color = color.lerp(STAIN, 0.35 - ring * 0.1)
+			image.set_pixel(x, y, color)
+	return ImageTexture.create_from_image(image)
 
 func _input(event: InputEvent) -> void:
 	if _closing:

@@ -185,7 +185,7 @@ theme_override_font_sizes/font_size = 17
 autowrap_mode = 3
 text = "WASD – chodzenie,  Ctrl – kucanie
 E / lewy przycisk – użyj, weź, porozmawiaj
-Tab – notatnik,  Q – zawołaj po imieniu
+Tab – notatnik,  Q – zawołaj po imieniu,  P – hurtownia
 R – wyjmij lub schowaj szczura z worka
 H – bandaż,  G – zjedz kebaba z mięsem (leczy mało)
 F – latarka,  Esc – pauza

@@ -15,7 +15,7 @@ w kanałach. Świat low-poly, postacie to pikselowe zdjęcia. Jak grać: `README
 
 ## 2. Stan
 
-Wersja **`v4.1`**. Historia w tagach `v1.0`–`v4.1`; usunięte tryb fabularny i Pimpek są w gicie
+Wersja **`v4.3`**. Historia w tagach `v1.0`–`v4.3`; usunięte tryb fabularny i Pimpek są w gicie
 do commita `0fc3a78`.
 
 Działa: kanały-labirynt 5×5 (co noc inny), walka na refleks (zapowiedź → unik → ogłuszenie →
@@ -26,6 +26,14 @@ Po `v4.1` (nie sprawdzone w grze): szyby prawie niewidoczne, bez szarego nalotu;
 (druga linia kamienic na wschodzie, róg za podwórkiem, dalszy pierścień wieżowców, grunt 160×160).
 Branch `dev/eryk` scalony z `main` i usunięty; `Diagramy/` z `main`, rozpakowane i posortowane
 do podfolderów (wyjątek od zakazu zmian, na prośbę właściciela); README w stylu strony sklepu.
+Nowe zasady nocy, pikselowy list pisany odręcznie, ambient bez świerszczy (4300 Hz) i cichszy.
+Nowe, nie sprawdzone w grze: losowe ogłuszenie szczurów (±40%), kebab szerszy przy większym zapełnieniu
+(dziurki z sosem, kupka składników na wierzchu), limity składników na tortillę z ryzykiem rozwalenia,
+zapasy tortilli/surówki/sosu między nocami i w hurtowni, szósta studzienka (pokrywa) na prawdziwe mięso.
+Hurtownia [P] w każdej chwili nocy (gra stoi): koszyk, „Wyślij kuriera”, status kuriera; zamówione w trakcie
+kursu jedzie następnym, za późno – jutro. Kebab z denkiem i wierzchem z farszu (był przezroczysty w środku).
+Hurtownia bez limitu sztuk (tylko kasa), kupione ulepszenia znikają z listy; nadmiar zapasów widać (stos
+tortilli, góra składnika, dodatkowe butelki sosu); sanepid zauważa szczura po 7 s (czas na złapanie).
 
 ## 3. Do zrobienia
 
@@ -98,9 +106,14 @@ gra `Scenes/game.tscn`.
 - Zamówienie: rozmiar losowo; mięso podwójne 15%; surówka i sos: bez 20%, podwójne 15%.
 - Ocena: start 5 opinii po 4★, średnia z 20 ostatnich. Klienci ×0,55 (1★) / ×1 (4★) / ×1,15 (5★),
   min. 5; przerwy ×1,6 / ×1 / ×0,9. Wygonieni i bez kebaba dają 1★.
+- Limity składników: mała 4 / średnia 6 / duża 10; kolejny to 50% szans na rozwalenie, drugi ponad limit
+  na pewno (znika tortilla i wszystko). Start gry: po 10 tortilli, 30 surówki, 30 sosu; paczki w hurtowni:
+  tortille ×5 (10/15/20 zł), surówka i sos ×10 (10 zł).
+- Kurier (minuty zegara): dojazd 60–120, powrót 30–60; zegar stoi przed otwarciem. Za późno, gdy wyjazd
+  + 120 min wypada po 04:00.
 - Mandat 90 zł. Czynsz z tej samej kasy co zakupy.
-- Zasady nocy (od 2. nocy, `rules.gd`): surówka wszędzie, sos na wierzchu, mięso na spodzie,
-  napiwki ×2 przy mniejszej cierpliwości, drożyzna (+5 zł, błąd ×2). Kaseko ich nie dotyczy.
+- Zasady nocy (od 2. nocy, `rules.gd`): 13 zasad, każda raz na kółko (`rules_used` w zapisie);
+  szyld po lewej w HUD. Kaseko ich nie dotyczy.
 
 **Kanały i walka**
 - Gniazda: na start 1–3 szczury; po 40 s 1–2 tłuste albo wielki (35%); złoty może się trafić.
@@ -124,4 +137,4 @@ gra `Scenes/game.tscn`.
 
 ## 7. Repozytorium
 
-Pracujemy na `main` (jedyny branch). Tagi `v1.0`–`v4.1`.
+Pracujemy na `main` (jedyny branch). Tagi `v1.0`–`v4.3`.

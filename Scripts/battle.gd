@@ -26,6 +26,7 @@ const STRIKE_TIME := 0.22 # skok szczura w stronę kamery
 const RECOVER_TIME := 0.6 # po trafieniu gracza
 const STUN_TIME := 1.4 # ogłuszenie po uniku
 const PERFECT_STUN := 2.1 # po uniku w ostatniej chwili
+const STUN_SPREAD := 0.4 # czas ogłuszenia jest losowy: ±40% (liczby powyżej to średnia)
 const PERFECT := 0.12 # unik zrobiony tak niedawno przed atakiem jest "perfekcyjny"
 const STANCE_LOCK := 0.25 # po uniku tyle jeszcze nie można zrobić kolejnego (koniec z klepaniem)
 const WHIFF_LOCK := 0.45 # cięcie w powietrze też blokuje
@@ -313,7 +314,8 @@ func _end_strike() -> void:
 
 func _stun() -> void:
 	_combo = 0
-	_set_phase(Phase.STUN, PERFECT_STUN if _perfect_stun else STUN_TIME)
+	var stun := PERFECT_STUN if _perfect_stun else STUN_TIME
+	_set_phase(Phase.STUN, stun * randf_range(1.0 - STUN_SPREAD, 1.0 + STUN_SPREAD))
 	_enemy_intent.text = "OSZOŁOMIONY!"
 	_enemy_intent.modulate = Ui.ACCENT
 	_tell("Tnij! [Spacja / klik]" + ("  albo worek [R]" if _can_bag() else ""))

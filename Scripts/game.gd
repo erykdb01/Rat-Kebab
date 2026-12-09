@@ -20,9 +20,16 @@ const EAT_TIME := 3.0
 const KEBAB_HEAL := 5 # zdrowie za zjedzenie kebaba z dowolnym mięsem
 const BANDAGE_TIME := 2.5
 const BANDAGE_HEAL := 30
+# Zapas na start gry (porcje); potem liczby przechodzą z nocy na noc, a dokupuje się je w hurtowni.
+# Starcza z zapasem na całą pierwszą noc.
+const START_STOCK := {
+	&"tortilla_s": 10, &"tortilla_m": 10, &"tortilla_l": 10, &"salad": 30, &"sauce": 30,
+}
 const START_BANDAGES := 1
-const DELIVERY_MIN_DELAY := 20.0 # kurier przychodzi tyle sekund po otwarciu
-const DELIVERY_MAX_DELAY := 45.0
+# Kurier (w minutach zegara): dojazd z hurtowni i powrót. Zegar stoi przed otwarciem lokalu.
+const SANEPID_GRACE := 7.0 # tyle sekund na złapanie szczura, zanim sanepid go zauważy
+const COURIER_TRIP := Vector2(60, 120)
+const COURIER_RETURN := Vector2(30, 60)
 const DELIVERY_RETRY := 5.0 # gdy przy ladzie nie ma miejsca
 const SPECIALS: Array[StringName] = [&"smakosz", &"sanepid"]
 const KASEKO_TWICE_CHANCE := 0.5 # Kaseko przychodzi co noc, czasem dwa razy
@@ -60,6 +67,7 @@ var night := 1
 var _rent := 0 # czynsz po bieżącej nocy
 var _rule := &"" # zasada tej nocy (rules.gd)
 var _next_rule := &""
+var _rules_used: Array = [] # zasady od ostatniego pełnego kółka (rules.gd)
 var _bandages_used := 0 # tej nocy
 var _kebabs_eaten := 0
 var money := 0
@@ -79,8 +87,15 @@ var _ratings: Array = [] # ostatnie oceny w gwiazdkach (rating.gd); przechodzą 
 var _used_names: Array = []
 var _used_characters: Array = []
 var _upgrades: Array = [] # kupione i dostarczone: &"knife", &"grinder"
-var _delivery := {} # zamówienie z poprzedniej nocy, którego kurier jeszcze nie oddał
-var _new_order := {} # zamówione w sklepie na następną noc
+enum Courier { HOME, OUT, WAITING, BACK } # w hurtowni, jedzie, czeka przy ladzie, wraca
+var _courier := Courier.HOME
+var _courier_eta := 0.0 # minuta zegara (od otwarcia), gdy kurier dojedzie albo wróci
+var _cart := {} # koszyk w hurtowni, jeszcze niezapłacony
+var _trip := {} # zapłacone, wiezie je kurier
+var _next_trip := {} # zapłacone, pojedzie następnym kursem
+var _new_order := {} # przyjdzie następnej nocy
+var _shop: Node # hurtownia otwarta w nocy
+var _sanepid_alarm := 0.0 # ile sekund sanepid ma szczura pod nosem
 
 # Kasuje zapis.
 static func new_game() -> void:
@@ -108,6 +123,8 @@ func _ready() -> void:
 	_show_prep_clock()
 	Fade.from_black(self)
 	$grinder.meat_ground.connect($prep_station/source_meat.refill)
+	$prep_station/board.burst.connect(func():
+		hud.show_message("Kebab się rozwalił! Tortilla i składniki przepadły.", 5.0))
 	$grinder.meat_ground.connect(func(portions): _rats_ground += portions)
 	$player.sack_used.connect(_on_sack_used)
 	$player.eat_pressed.connect(_on_eat_pressed)
@@ -133,13 +150,12 @@ func _ready() -> void:
 			"podwyzka": Endless.RENT_STEP, "bandaze": Endless.BANDAGE_LIMIT,
 			"kebaby": Endless.KEBAB_LIMIT}
 		add_child(letter)
-	if _rule:
-		hud.show_message("Kartka od kierownika:\n" + Rules.ALL[_rule], 8.0)
+	hud.show_rule(Rules.text(_rule))
 
 func _process(delta: float) -> void:
 	_show_inventory()
 	hud.show_work($player.work_title, $player.work_progress())
-	_watch_sanepid()
+	_watch_sanepid(delta)
 	_watch_sala_rats(delta)
 	_update_queue()
 	if _night_running:
@@ -156,14 +172,32 @@ func _load_state() -> void:
 	_rule = save.get("rule", &"")
 	if not Rules.ALL.has(_rule): # starsze zapisy znały też inne zasady
 		_rule = &""
+	_rules_used = save.get("rules_used", []).duplicate()
 	_ratings = save.get("ratings", Rating.fresh()).duplicate()
 	_rent = Endless.rent(night)
 	if save.has("meat"):
 		$prep_station/source_meat.set_stock(save["meat"])
 	$prep_station/source_realmeat.set_stock(save.get("real_meat", 0))
+	var stock: Dictionary = save.get("stock", START_STOCK)
+	for id in START_STOCK:
+		_source(id).set_stock(stock.get(id, START_STOCK[id]))
 	# Kopie: powtórzona noc ma zacząć od tego samego stanu.
 	_upgrades = save.get("upgrades", []).duplicate()
-	_delivery = save.get("order", {}).duplicate()
+	# Zamówienie z poprzedniej nocy kurier wiezie od otwarcia lokalu.
+	_trip = save.get("order", {}).duplicate()
+	if not _trip.is_empty():
+		_courier = Courier.OUT
+		_courier_eta = randf_range(COURIER_TRIP.x, COURIER_TRIP.y)
+
+# Pojemnik na składnik o tym id ze START_STOCK.
+func _source(id: StringName) -> Node:
+	return get_node("prep_station/source_" + id)
+
+func _stock() -> Dictionary:
+	var result := {}
+	for id in START_STOCK:
+		result[id] = _source(id).stock
+	return result
 
 func _next_state() -> Dictionary:
 	return {
@@ -171,9 +205,11 @@ func _next_state() -> Dictionary:
 		# Porcje z mielącej lub zaciętej maszynki też trafiają do zapasu.
 		"meat": $prep_station/source_meat.stock + $grinder.unfinished(),
 		"carcasses": $player.carcasses, "rule": _next_rule,
+		"rules_used": (_rules_used if _rules_used.size() < Rules.ALL.size() else []) + [_next_rule],
 		"sack": $player.sack, "big_carcasses": $player.big_carcasses,
 		"bandages": $player.bandages, "real_meat": $prep_station/source_realmeat.stock,
 		"upgrades": _upgrades, "order": _new_order, "ratings": _ratings,
+		"stock": _stock(),
 	}
 
 # --- Noc ---
@@ -221,8 +257,6 @@ func _start_night() -> void:
 	_night_running = true
 	_schedule_customers(0.5 if _rush_left > 0 else FIRST_DELAY)
 	_schedule_invasion()
-	if not _delivery.is_empty():
-		_schedule_delivery(randf_range(DELIVERY_MIN_DELAY, DELIVERY_MAX_DELAY))
 
 # Zegar jest dekoracyjny; noc kończy się, gdy ostatni klient zniknie.
 func _run_night(delta: float) -> void:
@@ -230,8 +264,9 @@ func _run_night(delta: float) -> void:
 	var passed := minf(_elapsed / NIGHT_LENGTH, 1.0) * CLOCK_SPAN
 	var minutes := CLOCK_START + int(passed / 10.0) * 10
 	_show_clock("%02d:%02d" % [floori(minutes / 60.0) % 24, minutes % 60])
+	_run_courier()
 	# Bez dostawy noc się nie skończy: kurier musi jeszcze przyjść.
-	if _queue.is_empty() and _delivery.is_empty() \
+	if _queue.is_empty() and _courier != Courier.OUT and _courier != Courier.WAITING \
 			and get_tree().get_nodes_in_group("customers").is_empty():
 		_end_night()
 
@@ -240,6 +275,11 @@ func _show_clock(text: String) -> void:
 
 func _end_night() -> void:
 	_night_running = false
+	if _shop:
+		_shop.queue_free()
+		_shop = null
+	Shop.merge(_new_order, _next_trip) # nie zdążyło wyjechać: przyjdzie jutro
+	_next_trip = {}
 	$sewer.abort()
 	$dialog_box.close()
 	$notebook.close()
@@ -254,8 +294,8 @@ func _end_night() -> void:
 	hud.show_money(money, _rent)
 	text += "\nCzynsz zapłacony, zostaje: %d zł (jutro czynsz: %d zł)" % [
 		money, Endless.rent(night + 1)]
-	_next_rule = Rules.pick(_rule)
-	text += "\nZasada na jutro: " + Rules.line(_next_rule)
+	_next_rule = Rules.pick(_rules_used)
+	text += "\nZasada na jutro: " + Rules.text(_next_rule)
 	text += "\n\n" + _review_text()
 	Sfx.play(overlay, "win")
 	overlay.show_summary("Koniec nocy %d" % night, text, "Do hurtowni",
@@ -278,9 +318,10 @@ func _open_shop() -> void:
 	shop.money = money
 	shop.rent = Endless.rent(night + 1)
 	shop.bandage_price = Endless.bandage_price(night)
-	shop.owned = _upgrades
+	shop.owned = _owned()
+	shop.cart = _cart
 	shop.ordered.connect(func(order: Dictionary, cost: int):
-		_new_order = order
+		Shop.merge(_new_order, order)
 		money -= cost
 		Fade.through(self, _next_night))
 	add_child(shop)
@@ -381,8 +422,6 @@ func _holds_meat_kebab() -> bool:
 func _show_inventory() -> void:
 	var player = $player
 	var lines: Array[String] = []
-	if _rule:
-		lines.append("Zasada: " + Rules.ALL[_rule])
 	if $sewer.hp < Battle.MAX_HP:
 		lines.append("Zdrowie: %d/%d" % [$sewer.hp, Battle.MAX_HP])
 	if player.bandages > 0:
@@ -428,10 +467,18 @@ func _invade() -> void:
 	Sfx.play_at(intruder, "squeak")
 
 # Sanepidowi w lokalu wystarczy chwila: mandat od razu, gdy w środku jest szczur.
-func _watch_sanepid() -> void:
+# Sanepid zauważa szczura dopiero po SANEPID_GRACE s: jest chwila, żeby go złapać.
+func _watch_sanepid(delta: float) -> void:
 	var inspectors := get_tree().get_nodes_in_group("customers").filter(
 		func(customer): return customer.kind == &"sanepid" and customer.can_see_rat())
-	if inspectors and _rat_inside():
+	if inspectors.is_empty() or not _rat_inside():
+		_sanepid_alarm = 0.0
+		return
+	if _sanepid_alarm == 0.0:
+		hud.show_message("Szczur w lokalu, a ktoś tu wygląda na kontrolę! Złap go, szybko!", 4.0)
+	_sanepid_alarm += delta
+	if _sanepid_alarm >= SANEPID_GRACE:
+		_sanepid_alarm = 0.0
 		for inspector in inspectors:
 			inspector.see_rat()
 
@@ -537,9 +584,7 @@ func _spawn_customer(place_in_group: int, crowd: bool) -> void:
 	customer.rule = _rule
 	customer.start(type_id, character, gender, first_name, slot, street,
 		$customer_route/door.global_position, $counter_slots.get_child(slot).global_position)
-	customer.patience *= Endless.patience(night)
-	if customer.rule == &"napiwki":
-		customer.patience *= Rules.RUSHED_PATIENCE
+	customer.patience *= Endless.patience(night) * Rules.patience(customer.rule)
 	Sfx.play_at($open_sign, "bell")
 
 # Płeć zwykłego klienta: kobiety przychodzą, gdy są dla nich zdjęcia w extra/female.
@@ -555,7 +600,124 @@ func _pick_unused(options: Array, used: Array, fallback: String) -> String:
 	used.append(picked)
 	return picked
 
-# --- Dostawa i ulepszenia ---
+# --- Hurtownia, kurier i ulepszenia ---
+
+# Minuty zegara od otwarcia (dalej rosną po 04:00, gdy noc się przeciąga).
+func _clock() -> float:
+	return _elapsed / NIGHT_LENGTH * CLOCK_SPAN
+
+func _run_courier() -> void:
+	if _clock() < _courier_eta:
+		return
+	if _courier == Courier.OUT:
+		_courier = Courier.WAITING
+		_spawn_courier()
+	elif _courier == Courier.BACK:
+		_courier = Courier.HOME
+		if not _next_trip.is_empty():
+			var order := _next_trip
+			_next_trip = {}
+			_dispatch(order)
+	_refresh_shop()
+
+# [P]: hurtownia w każdej chwili nocy; gra stoi, dopóki jest otwarta.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("shop") and not _shop and not get_tree().paused \
+			and not $player.busy and not overlay.visible:
+		get_viewport().set_input_as_handled()
+		_open_live_shop()
+
+func _open_live_shop() -> void:
+	_shop = Shop.new()
+	_shop.live = true
+	_shop.money = money
+	_shop.rent = _rent
+	_shop.bandage_price = Endless.bandage_price(night)
+	_shop.owned = _owned()
+	_shop.cart = _cart
+	_shop.status = _courier_status
+	_shop.courier_home = _courier == Courier.HOME
+	_shop.sent.connect(_send_order)
+	_shop.closed.connect(func():
+		_shop = null
+		get_tree().paused = false
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED)
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	add_child(_shop)
+
+func _refresh_shop() -> void:
+	if not _shop:
+		return
+	_shop.money = money
+	_shop.owned = _owned()
+	_shop.courier_home = _courier == Courier.HOME
+	_shop.refresh()
+
+# Ulepszenia kupione albo już zamówione (żeby nie kupić drugi raz).
+func _owned() -> Array:
+	var result := _upgrades.duplicate()
+	for order in [_trip, _next_trip, _new_order]:
+		for id in order:
+			if Shop.ITEMS[id]["once"]:
+				result.append(id)
+	return result
+
+func _send_order(cost: int) -> void:
+	money -= cost
+	hud.show_money(money, _rent)
+	var order := _cart.duplicate()
+	_cart.clear() # ten sam słownik ma sklep
+	if _courier == Courier.HOME:
+		_dispatch(order)
+	else:
+		Shop.merge(_next_trip, order)
+	Sfx.play($player, "cash")
+	_refresh_shop()
+
+# Kurier wyjeżdża z zamówieniem; za późno w nocy, to przyjdzie dopiero jutro.
+func _dispatch(order: Dictionary) -> void:
+	if _clock() + COURIER_TRIP.y > CLOCK_SPAN:
+		Shop.merge(_new_order, order)
+		return
+	_trip = order
+	_courier = Courier.OUT
+	_courier_eta = _clock() + randf_range(COURIER_TRIP.x, COURIER_TRIP.y)
+
+# Kiedy kurier mógłby wyjechać z kolejnym zamówieniem (minuta zegara).
+func _next_departure() -> float:
+	match _courier:
+		Courier.OUT:
+			return _courier_eta + COURIER_RETURN.y
+		Courier.WAITING:
+			return _clock() + COURIER_RETURN.y
+		Courier.BACK:
+			return _courier_eta
+	return _clock()
+
+func _clock_text(minute: float) -> String:
+	var at := CLOCK_START + int(minute / 10.0) * 10
+	return "%02d:%02d" % [floori(at / 60.0) % 24, at % 60]
+
+func _courier_status() -> String:
+	var lines: Array[String] = []
+	match _courier:
+		Courier.HOME:
+			lines.append("Kurier jest w hurtowni. Po wysłaniu dojedzie w 1–2 godziny.")
+		Courier.OUT:
+			lines.append("Kurier jedzie do ciebie (%s), będzie ok. %s." % [
+				Shop.describe(_trip), _clock_text(_courier_eta)])
+		Courier.WAITING:
+			lines.append("Kurier czeka przy ladzie z paczką.")
+		Courier.BACK:
+			lines.append("Kurier wraca do hurtowni, będzie tam ok. %s." % _clock_text(_courier_eta))
+	if not _next_trip.is_empty():
+		lines.append("Następnym kursem: " + Shop.describe(_next_trip))
+	if not _new_order.is_empty():
+		lines.append("Na jutro: " + Shop.describe(_new_order))
+	if _next_departure() + COURIER_TRIP.y > CLOCK_SPAN:
+		lines.append("UWAGA: kurier nie zdąży przed końcem nocy – nowe zamówienie przyjdzie dopiero następnej nocy.")
+	return "\n".join(lines)
 
 func _schedule_delivery(delay: float) -> void:
 	get_tree().create_timer(delay, false).timeout.connect(_spawn_courier)
@@ -579,14 +741,18 @@ func _spawn_courier() -> void:
 	hud.show_message("Dostawa! Odbierz paczkę od kuriera.", 5.0)
 
 func _on_delivered() -> void:
-	var received := _delivery
-	_delivery = {}
+	var received := _trip
+	_trip = {}
+	_courier = Courier.BACK
+	_courier_eta = _clock() + randf_range(COURIER_RETURN.x, COURIER_RETURN.y)
 	for id in received:
 		match id:
 			&"bandage":
 				$player.bandages += received[id]
 			&"real_meat":
 				$prep_station/source_realmeat.refill(received[id])
+			&"tortilla_s", &"tortilla_m", &"tortilla_l", &"salad", &"sauce":
+				_source(id).refill(received[id] * Shop.ITEMS[id]["pack"])
 			_:
 				_upgrades.append(id)
 	_apply_upgrades()

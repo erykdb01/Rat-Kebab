@@ -1,20 +1,25 @@
 extends Area3D
-# Deska: najpierw tortilla, potem dowolne warstwy, na końcu zawinięcie w kebaba.
+# Deska: najpierw tortilla, potem dowolne składniki, na końcu zawinięcie w kebaba.
 # Każda czynność chwilę trwa (stałe WAIT i WRAP_TIME, zawijanie najdłużej) i na ten czas
-# unieruchamia gracza.
+# unieruchamia gracza. Tortilla mieści tylko tyle składników, ile mówi kebab.gd LIMITS;
+# kolejny może rozwalić kebaba (burst_chance): znika tortilla i wszystko, co na niej leżało.
+
+signal burst
 
 const Kebab = preload("res://Objects/kebab.tscn")
 const KebabScript = preload("res://Scripts/kebab.gd")
 const Sfx = preload("res://Scripts/sfx.gd")
-const MAX_LAYERS := 10
 # Ile sekund trwa dołożenie składnika.
 const WAIT := {&"meat": 1.6, &"salad": 1.2, &"sauce": 1.0, &"rat": 1.6, &"real_meat": 1.6}
 const TORTILLA_WAIT := 1.0
 const WRAP_TIME := 3.0
 const FIRST_LAYER_Y := 0.038
+# Składniki leżą wymieszane, a nie warstwami: wysokość rośnie tylko o ułamek grubości.
 const LAYER_HEIGHTS := {
-	&"meat": 0.036, &"salad": 0.034, &"sauce": 0.012, &"rat": 0.1, &"real_meat": 0.036,
+	&"meat": 0.016, &"salad": 0.014, &"sauce": 0.006, &"rat": 0.03, &"real_meat": 0.016,
 }
+const TORTILLA_RADIUS := 0.19 # przy skali 1.0 (średnia tortilla)
+const PILE_SCALE := 0.7 # kupki składników są mniejsze niż wzory, żeby było widać wszystkie
 const ADD_PROMPTS := {
 	&"tortilla_s": "Połóż małą tortillę",
 	&"tortilla_m": "Połóż średnią tortillę",
@@ -35,7 +40,11 @@ func _ready() -> void:
 # Prompt i akcja dla pojemników ze składnikami.
 func add_prompt(ingredient: StringName, player) -> String:
 	var problem := _problem(ingredient, player)
-	return problem if problem else "[E] " + ADD_PROMPTS[ingredient]
+	if problem:
+		return problem
+	var prompt: String = "[E] " + ADD_PROMPTS[ingredient]
+	var warning := "" if KebabScript.SIZES.has(ingredient) else _warning()
+	return prompt + ("\n" + warning if warning else "")
 
 func add(ingredient: StringName, player) -> bool:
 	if _problem(ingredient, player):
@@ -43,6 +52,9 @@ func add(ingredient: StringName, player) -> bool:
 	var is_tortilla := KebabScript.SIZES.has(ingredient)
 	if is_tortilla:
 		tortilla = ingredient
+	elif _bursts():
+		_fall_apart(player) # składnik przepadł razem z resztą
+		return true
 	else:
 		contents.append(ingredient)
 	_refresh()
@@ -56,18 +68,23 @@ func get_prompt(player) -> String:
 	if not tortilla:
 		return "Deska: najpierw tortilla"
 	if player.held:
-		return "[E] Włóż szczura do kebaba" if contents.size() < MAX_LAYERS else "Więcej się nie zmieści"
+		var rat_prompt := "[E] Włóż szczura do kebaba"
+		return rat_prompt + ("\n" + _warning() if _warning() else "")
 	var title: String = "[E] Zawiń kebaba (%s)" % KebabScript.SIZES[tortilla]
 	if contents.is_empty():
 		return title
-	return title + "\nOd dołu: " + KebabScript.describe(contents)
+	return "%s\nW środku (%d/%d): %s" % [title, contents.size(), KebabScript.LIMITS[tortilla],
+		KebabScript.describe(contents)]
 
 func interact(player) -> void:
 	if not tortilla:
 		return
 	if player.held:
-		if player.held.is_in_group("rat") and contents.size() < MAX_LAYERS:
+		if player.held.is_in_group("rat"):
 			player.discard()
+			if _bursts():
+				_fall_apart(player)
+				return
 			contents.append(&"rat")
 			_refresh()
 			player.start_work("Upychasz szczura", WAIT[&"rat"])
@@ -87,6 +104,27 @@ func _hand_over(player) -> void:
 	contents.clear()
 	_refresh()
 
+# Ostrzeżenie, gdy kolejny składnik grozi rozwaleniem kebaba; puste, gdy jest miejsce.
+func _warning() -> String:
+	var chance := KebabScript.burst_chance(tortilla, contents.size())
+	if chance <= 0.0:
+		return ""
+	if chance >= 1.0:
+		return "UWAGA: kolejny składnik na pewno rozwali kebaba!"
+	return "UWAGA: kolejny składnik grozi rozwaleniem kebaba!"
+
+func _bursts() -> bool:
+	return randf() < KebabScript.burst_chance(tortilla, contents.size())
+
+# Kebab się rozwalił: tortilla i składniki do wyrzucenia.
+func _fall_apart(player) -> void:
+	tortilla = &""
+	contents.clear()
+	_refresh()
+	player.start_work("Sprzątasz rozwalonego kebaba", WRAP_TIME / 2.0)
+	Sfx.play_at(self, "trash")
+	burst.emit()
+
 func _problem(ingredient: StringName, player) -> String:
 	if player.held:
 		return "Masz zajęte ręce"
@@ -97,17 +135,22 @@ func _problem(ingredient: StringName, player) -> String:
 		return "Tortilla już leży"
 	if not tortilla:
 		return "Najpierw połóż tortillę"
-	return "Więcej się nie zmieści" if contents.size() >= MAX_LAYERS else ""
+	return ""
 
-# Węzły tortilla/meat/salad/sauce/rat to wzory; warstwy są ich kopiami.
+# Węzły tortilla/meat/salad/sauce/rat to wzory; składniki są ich kopiami, rozrzuconymi po
+# tortilli (to samo ułożenie po każdym odświeżeniu, bo losowanie ma stałe ziarno).
 func _refresh() -> void:
 	$tortilla.visible = not tortilla.is_empty()
+	var spread := 0.0
 	if tortilla:
 		var width: float = KebabScript.SCALES[tortilla]
 		$tortilla.scale = Vector3(width, 1.0, width)
+		spread = TORTILLA_RADIUS * width * 0.45
 	for layer in _layers:
 		layer.queue_free()
 	_layers.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
 	var height := FIRST_LAYER_Y
 	for i in contents.size():
 		var id := contents[i]
@@ -116,8 +159,13 @@ func _refresh() -> void:
 		if real:
 			KebabScript.paint_real(layer)
 		layer.visible = true
-		layer.position = Vector3(0, height + (0.07 if id == &"rat" else 0.0), 0)
-		layer.rotate_y(i * 0.7)
+		var angle := i * 2.4 + rng.randf() * 0.5
+		var distance := spread * minf(0.3 + 0.15 * i, 1.0) * rng.randf_range(0.8, 1.0)
+		layer.position = Vector3(cos(angle) * distance, height + (0.07 if id == &"rat" else 0.0),
+			sin(angle) * distance)
+		layer.rotation.y = rng.randf() * TAU
+		if id != &"rat":
+			layer.scale *= PILE_SCALE
 		add_child(layer)
 		_layers.append(layer)
 		height += LAYER_HEIGHTS[id]

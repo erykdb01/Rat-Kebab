@@ -41,7 +41,7 @@ const MUSIC_DISTANCE := 14.0 # dalej niż tyle metrów jej nie słychać
 const MUSIC_GROUP := &"customer_music" # po tej grupie radio wie, kiedy się przyciszyć
 # Postacie z własnym zdjęciem (nikt inny go nie dostaje).
 const CHARACTER_LOOKS := {"kaseko": "res://Textures/clients/client_11_anim.png"}
-const GIANT_LAYERS := 10 # tyle składników ma gigant (najwyżej MAX_LAYERS z prep_board.gd)
+const GIANT_LAYERS := 10 # tyle składników ma gigant (limit dużej tortilli, kebab.gd LIMITS)
 const DOUBLE_CHANCE := 0.15 # podwójna porcja, osobno dla każdego składnika
 const WITHOUT_CHANCE := 0.2 # "bez surówki", "bez sosu"
 const SIZE_PRICES := {&"tortilla_s": 16, &"tortilla_m": 20, &"tortilla_l": 26}
@@ -440,14 +440,14 @@ func _make_order() -> void:
 	if giant:
 		_make_giant_order()
 		return
-	order_size = SIZE_PRICES.keys().pick_random()
+	order_size = &"tortilla_l" if rule == &"glodomory" else SIZE_PRICES.keys().pick_random()
 	# Tylko zwykli klienci bez własnej postaci; sanepid nigdy o to nie prosi.
 	secret = kind == &"regular" and Dialogs.character(character).is_empty() \
 		and randf() < SECRET_CHANCE
 	# Domyślnie po porcji mięsa, surówki i sosu; klient mówi tylko o zmianach.
 	# Sanepid bierze pojedyncze mięso: wystarczy jedna porcja prawdziwego.
 	order = [&"meat"]
-	if randf() < DOUBLE_CHANCE and kind != &"sanepid":
+	if rule == &"miesozercy" or (randf() < DOUBLE_CHANCE and kind != &"sanepid"):
 		order.append(&"meat")
 	for id in [&"salad", &"sauce"]:
 		var roll := randf()
@@ -524,26 +524,26 @@ func _rate(size: StringName, contents: Array[StringName]) -> void:
 		_leave(_line("bez_miesa"), 1, _line("opinia_bez_miesa"))
 		return
 
-	# Zasada nocy może wymagać składnika, o którym klient nie mówił.
-	var wanted := order.duplicate()
-	if rule == &"surowka" and not &"salad" in wanted:
-		wanted.append(&"salad")
+	# Zasada nocy może wymagać czegoś innego, niż klient mówił.
+	var wanted := Rules.wanted(rule, order)
 	var mistakes := 0 if size == order_size else 1
+	var broke_rule := false
 	for id in COUNTED:
-		mistakes += absi(contents.count(id) - wanted.count(id))
-	var misplaced: bool = (rule == &"sos_na_wierzchu" and &"sauce" in contents
-			and contents[-1] != &"sauce") \
-		or (rule == &"mieso_na_spodzie" and contents[0] != &"meat")
-	if misplaced:
-		mistakes += 1
-	var broke_rule: bool = misplaced or (rule == &"surowka" and not &"salad" in contents)
+		var off := absi(contents.count(id) - wanted.count(id))
+		mistakes += off
+		broke_rule = broke_rule or (off > 0 and wanted.count(id) != order.count(id))
 	var base: int = GIANT_PRICE if giant else SIZE_PRICES[order_size]
 	var mistake_cost := MISTAKE_COST
-	if rule == &"drozyzna":
+	if rule == &"inflacja":
 		base += Rules.PRICE_BONUS
 		mistake_cost *= Rules.MISTAKE_FACTOR
+	elif rule == &"zbiorka":
+		base -= Rules.CHARITY
 	var price := base + DOUBLE_MEAT_PRICE * (order.count(&"meat") - 1)
 	var payment := maxi(price - mistakes * mistake_cost, 0)
+	if rule == &"rozmiar" and size != order_size:
+		payment = 0
+		broke_rule = true
 	if wanted_rat and &"rat" in contents:
 		payment *= 2
 	var reaction := ""
@@ -562,11 +562,13 @@ func _rate(size: StringName, contents: Array[StringName]) -> void:
 	else:
 		reaction = _line("dzieki")
 		_opinion = _line("opinie_super")
-		_stars = 4
-		if time_left > _max_time * 0.5:
-			payment += tip * (Rules.TIP_FACTOR if rule == &"napiwki" else 1)
+		_stars = 5 if rule == &"recenzent" else 4
+		if time_left > _max_time * 0.5 and rule != &"mecz":
+			payment += tip * (Rules.TIP_FACTOR if rule == &"wyplata" else 1)
 			reaction += "\n" + _line("napiwek")
 			_stars = 5
+	if mistakes > 0 and rule == &"tajniak":
+		_stars = 1
 	if payment > 0:
 		payment = maxi(payment + _bonus_tip, 0)
 

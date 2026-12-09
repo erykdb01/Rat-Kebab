@@ -1,6 +1,6 @@
 extends CanvasLayer
 # Interfejs w grze, na szyldach: u góry po prawej zegar, kasa i ocena lokalu, u dołu po prawej
-# zasada, zdrowie i zapasy, na środku celownik, podpowiedź i kropki postępu.
+# zdrowie i zapasy, po lewej zasada nocy, na środku celownik, podpowiedź i kropki postępu.
 
 const Ui = preload("res://Scripts/pixel_ui.gd")
 const Stars = preload("res://Scripts/stars.gd")
@@ -10,6 +10,8 @@ const AIM_COLOR := Color(1, 1, 1, 0.8)
 const AIM_ACTIVE := Color(1, 0.62, 0.15)
 const CORNER_WIDTH := 340.0
 const MARGIN := 3.0 # wewnętrzny odstęp szyldów
+const RULE_WIDTH := 210.0
+const RULE_TOP := 0.3 # wysokość szyldu z zasadą (część ekranu)
 
 var _clock := Ui.label(12)
 var _money := Ui.label(12)
@@ -20,12 +22,14 @@ var _inventory := Ui.label(11)
 var _prompt := Ui.label(12)
 var _warning := Ui.label(14)
 var _message := Ui.label(13)
+var _rule := Ui.label(11)
 var _dots := WorkDots.new()
 var _payment_plate: PanelContainer
 var _inventory_plate: PanelContainer
 var _prompt_plate: PanelContainer
 var _warning_plate: PanelContainer
 var _message_plate: PanelContainer
+var _rule_plate: PanelContainer
 var _payment_tween: Tween
 var _message_tween: Tween
 
@@ -57,6 +61,11 @@ func _ready() -> void:
 	_warning.add_theme_color_override("font_color", Color(1, 0.5, 0.4))
 	_message_plate = _plate(_strip(0.0, 108.0, false), _message, Ui.ACCENT)
 	_message.add_theme_color_override("font_color", Color(1, 0.85, 0.45))
+	_rule_plate = _plate(_side(), _rule, Ui.ACCENT)
+	_rule_plate.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_rule.custom_minimum_size.x = RULE_WIDTH
+	_rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rule.add_theme_color_override("font_color", Color(1, 0.85, 0.45))
 	for label in [_prompt, _warning, _message]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_dots)
@@ -88,10 +97,16 @@ func show_message(text: String, time: float) -> void:
 	_message_tween = create_tween()
 	_message_tween.tween_property(_message_plate, "modulate:a", 0.0, 0.8).set_delay(time)
 
+# Zasada nocy na szyldzie po lewej; pusta chowa szyld.
+func show_rule(text: String) -> void:
+	_fill(_rule_plate, _rule, "" if text.is_empty() else "ZASADA NOCY\n" + text)
+	if _rule_plate.visible:
+		Fade.pop(_rule_plate)
+
 func show_clock(text: String) -> void:
 	_clock.text = text
 
-# Zasada nocy, zdrowie, bandaże, truchła i worek.
+# Zdrowie, bandaże, truchła i worek.
 func show_inventory(text: String) -> void:
 	_fill(_inventory_plate, _inventory, text)
 
@@ -149,6 +164,17 @@ func _corner(bottom: bool) -> VBoxContainer:
 	else:
 		box.offset_top = 16.0
 		box.offset_bottom = 16.0
+	add_child(box)
+	return box
+
+# Lewa krawędź ekranu, na wysokości RULE_TOP.
+func _side() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.anchor_top = RULE_TOP
+	box.anchor_bottom = RULE_TOP
+	box.offset_left = 16.0
+	box.offset_right = 16.0 + RULE_WIDTH
 	add_child(box)
 	return box
 
